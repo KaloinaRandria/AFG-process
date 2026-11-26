@@ -22,10 +22,14 @@
                 <a th:href="@{/user/demandes}" class="btn btn-outline-secondary">
                     <i class="fas fa-user-check me-1"></i> Demandes
                 </a>
-                <a sec:authorize="hasRole('MAKER')" th:href="@{/user/add}" class="btn btn-gradient-blue">
-                    <i class="fas fa-user-plus me-1"></i> Demande de création
-                </a>
             </div>
+        </div>
+
+        <div class="alert alert-info small">
+            <i class="fas fa-info-circle"></i>
+            Les collaborateurs viennent du référentiel commun : ils se créent, se modifient et se désactivent
+            dans l'appli achat. Ici, on gère seulement leurs <b>rôles</b> dans cette application
+            (bouton <i class="fas fa-user-shield"></i>).
         </div>
 
         <form th:replace="~{fragment/liste :: filtres(~{::champs}, ${filtre.actif}, '')}">
@@ -92,13 +96,13 @@
                             <td>
                                 <span class="st-badge" th:classappend="${u.actif} ? 'st-acquis' : 'st-neutre'"
                                       th:text="${u.actif} ? 'Actif' : 'Désactivé'"></span>
-                                <span th:if="${enAttente.contains(u.id)}" class="st-badge st-encours">Modification en attente</span>
+                                <span th:if="${enAttente.contains(u.id)}" class="st-badge st-encours">Demande en attente</span>
                             </td>
                             <td class="text-end">
                                 <a sec:authorize="hasRole('MAKER')" th:unless="${enAttente.contains(u.id)}"
                                    th:href="@{/user/{id}/edit(id=${u.id})}" class="btn btn-sm btn-outline-secondary"
-                                   title="Demande de modification">
-                                    <i class="fas fa-pen"></i>
+                                   title="Demande de rôles">
+                                    <i class="fas fa-user-shield"></i>
                                 </a>
                             </td>
                         </tr>

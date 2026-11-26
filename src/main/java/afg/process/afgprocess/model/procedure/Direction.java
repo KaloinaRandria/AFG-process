@@ -1,34 +1,36 @@
 package afg.process.afgprocess.model.procedure;
 
+import afg.process.afgprocess.model.Referentiel;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 
-/** Direction de la banque : chaque direction possède ses procédures. */
+/**
+ * Direction de la banque, lue dans le référentiel commun (referentiel.service) : chaque
+ * direction possède ses procédures. Les directions se créent et se modifient dans l'appli achat
+ * (écran Organisation) ; ici elles sont en lecture seule.
+ */
 @Getter
-@Setter
 @NoArgsConstructor
 @Entity
-@Table(name = "direction")
+@Table(name = "service", schema = Referentiel.SCHEMA)
 public class Direction {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id_direction")
+    @Column(name = "id_service", insertable = false, updatable = false)
     private Integer id;
 
-    /** Sigle court, ex. DSI, DRH, DEX. */
-    @Column(nullable = false, unique = true, length = 20)
+    /** Sigle court, ex. DSI, DRH (colonne acronyme du référentiel). */
+    @Column(name = "acronyme", insertable = false, updatable = false)
     private String code;
 
-    @Column(nullable = false)
+    @Column(insertable = false, updatable = false)
     private String libelle;
 
-    @Column(nullable = false, columnDefinition = "boolean not null default true")
+    @Column(insertable = false, updatable = false)
     private boolean actif = true;
 
     public String getNomAffiche() {
-        return code + " – " + libelle;
+        return code == null ? libelle : code + " – " + libelle;
     }
 }

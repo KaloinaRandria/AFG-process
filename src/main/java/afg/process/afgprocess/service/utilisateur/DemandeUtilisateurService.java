@@ -8,7 +8,6 @@ import afg.process.afgprocess.model.utilisateur.*;
 import afg.process.afgprocess.repository.utilisateur.DemandeUtilisateurRepository;
 import afg.process.afgprocess.repository.utilisateur.UtilisateurRepository;
 import afg.process.afgprocess.service.exception.MetierException;
-import afg.process.afgprocess.service.procedure.DirectionService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,10 +16,10 @@ import java.time.LocalDateTime;
 import java.util.*;
 
 /**
- * Circuit maker-checker de la gestion des utilisateurs :
- * l'MAKER saisit une demande, un CHECKER différent la valide (le compte est alors
- * créé ou modifié) ou la rejette avec un motif. Personne ne traite une demande
- * qui le concerne ou qu'il a saisie lui-même.
+ * Circuit maker-checker des habilitations : un MAKER saisit une demande de rôles pour un
+ * collaborateur du référentiel, un CHECKER différent la valide (les rôles sont alors
+ * appliqués) ou la rejette avec un motif. Personne ne traite une demande qui le concerne ou
+ * qu'il a saisie lui-même. Les comptes eux-mêmes se gèrent dans l'appli achat.
  */
 @Slf4j
 @Service
@@ -30,15 +29,13 @@ public class DemandeUtilisateurService {
     private final DemandeUtilisateurRepository demandeRepository;
     private final UtilisateurRepository utilisateurRepository;
     private final UtilisateurService utilisateurService;
-    private final DirectionService directionService;
 
     public DemandeUtilisateurService(DemandeUtilisateurRepository demandeRepository,
                                      UtilisateurRepository utilisateurRepository,
-                                     UtilisateurService utilisateurService, DirectionService directionService) {
+                                     UtilisateurService utilisateurService) {
         this.demandeRepository = demandeRepository;
         this.utilisateurRepository = utilisateurRepository;
         this.utilisateurService = utilisateurService;
-        this.directionService = directionService;
     }
 
     public List<DemandeUtilisateur> enAttente() {
@@ -70,60 +67,51 @@ public class DemandeUtilisateurService {
     // ── Maker ────────────────────────────────────────────────────────────────
 
     /**
-     * Saisie d'une demande par un MAKER.
-     * @param idUtilisateur null pour une création, l'id du compte pour une modification
+     * Saisie d'une demande de rôles par un MAKER, pour un collaborateur du référentiel.
+     * Les comptes eux-mêmes (création, identité, direction, désactivation) se gèrent dans
+     * l'appli achat : la demande ne porte que sur les rôles de cette appli. L'identité du
+     * collaborateur y est recopiée pour l'historique.
      */
     @Transactional
-    public DemandeUtilisateur soumettre(Utilisateur maker, Integer idUtilisateur, String mail, String nom, String prenom,
-                                       Integer idDirection, Collection<String> roles, boolean actif) {
-        if (mail == null || !mail.trim().matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")) {
-            throw new MetierException("Adresse mail invalide.");
+    public DemandeUtilisateur soumettre(Utilisateur maker, Integer idUtilisateur, Collection<String> roles) {
+        if (idUtilisateur == null) {
+            throw new MetierException("Choisissez le collaborateur concerné.");
         }
-        String mailNormalise = mail.trim().toLowerCase();
         Set<String> codesRoles = verifierRoles(roles);
+        Utilisateur cible = utilisateurService.get(idUtilisateur);
+        if (cible.getId() == maker.getId()) {
+            throw new MetierException("Vous ne pouvez pas saisir de demande sur votre propre compte.");
+        }
+        if (!cible.isActif()) {
+            throw new MetierException("Ce compte est désactivé dans le référentiel (appli achat) : "
+                    + "il faut d'abord le réactiver là-bas.");
+        }
+        if (cible.getMail() == null || cible.getMail().isBlank()) {
+            throw new MetierException("Ce collaborateur n'a pas d'adresse mail dans le référentiel : "
+                    + "il ne pourrait pas se connecter. Complétez sa fiche dans l'appli achat.");
+        }
+        if (demandeRepository.existsByStatutAndUtilisateurId(StatutDemande.EN_ATTENTE, cible.getId())) {
+            throw new MetierException("Une demande est déjà en attente de validation pour ce compte.");
+        }
+        if (cible.getCodesRoles().equals(codesRoles)) {
+            throw new MetierException("Aucune modification par rapport aux rôles actuels.");
+        }
 
         DemandeUtilisateur d = new DemandeUtilisateur();
-        if (idUtilisateur == null) {
-            if (utilisateurRepository.findByMailIgnoreCase(mailNormalise).isPresent()) {
-                throw new MetierException("Un utilisateur existe déjà avec l'adresse " + mailNormalise
-                        + " : faites une demande de modification.");
-            }
-            if (demandeRepository.existsByStatutAndMailIgnoreCase(StatutDemande.EN_ATTENTE, mailNormalise)) {
-                throw new MetierException("Une demande est déjà en attente de validation pour " + mailNormalise + ".");
-            }
-            d.setType(TypeDemande.CREATION);
-        } else {
-            Utilisateur cible = utilisateurService.get(idUtilisateur);
-            if (cible.getId() == maker.getId()) {
-                throw new MetierException("Vous ne pouvez pas saisir de demande sur votre propre compte.");
-            }
-            if (demandeRepository.existsByStatutAndUtilisateurId(StatutDemande.EN_ATTENTE, cible.getId())) {
-                throw new MetierException("Une demande est déjà en attente de validation pour ce compte.");
-            }
-            utilisateurRepository.findByMailIgnoreCase(mailNormalise)
-                    .filter(autre -> autre.getId() != cible.getId())
-                    .ifPresent(autre -> {
-                        throw new MetierException("Un autre utilisateur a déjà l'adresse " + mailNormalise + ".");
-                    });
-            d.setType(TypeDemande.MODIFICATION);
-            d.setUtilisateur(cible);
-        }
-
-        d.setMail(mailNormalise);
-        d.setNom(nom == null || nom.isBlank() ? null : nom.trim().toUpperCase());
-        d.setPrenom(prenom == null || prenom.isBlank() ? null : prenom.trim());
-        d.setDirection(idDirection == null ? null : directionService.get(idDirection));
+        d.setType(cible.getRoles().isEmpty() ? TypeDemande.CREATION : TypeDemande.MODIFICATION);
+        d.setUtilisateur(cible);
+        d.setMail(cible.getMail().trim().toLowerCase());
+        d.setNom(cible.getNom());
+        d.setPrenom(cible.getPrenom());
+        d.setDirection(cible.getDirection());
+        d.setActif(cible.isActif());
         d.setRoles(codesRoles);
-        d.setActif(actif);
-
-        if (d.getType() == TypeDemande.MODIFICATION && !modifie(d.getUtilisateur(), d)) {
-            throw new MetierException("Aucune modification par rapport au compte actuel.");
-        }
         d.setMaker(utilisateurRepository.getReferenceById(maker.getId()));
         d.setDateDemande(LocalDateTime.now());
         d.setStatut(StatutDemande.EN_ATTENTE);
         DemandeUtilisateur enregistree = demandeRepository.save(d);
-        log.info("Demande utilisateur n°{} ({} de {}) saisie par {}", enregistree.getId(), d.getType(), mailNormalise, maker.getMail());
+        log.info("Demande de rôles n°{} ({} pour {} : {}) saisie par {}", enregistree.getId(), d.getType(),
+                d.getMail(), codesRoles, maker.getMail());
         return enregistree;
     }
 
@@ -143,8 +131,12 @@ public class DemandeUtilisateurService {
     public Utilisateur valider(Integer idDemande, Utilisateur checker, String commentaire) {
         DemandeUtilisateur d = demandeEnAttente(idDemande);
         verifierQuatreYeux(d, checker);
-        Utilisateur u = utilisateurService.appliquer(d);
-        d.setUtilisateur(u);
+        if (d.getUtilisateur() == null) {
+            // Demande de création de compte saisie avant le référentiel commun : plus applicable
+            throw new MetierException("Cette demande crée un compte : les comptes se créent désormais "
+                    + "dans l'appli achat. Rejetez-la, puis saisissez une demande de rôles.");
+        }
+        Utilisateur u = utilisateurService.appliquerRoles(d);
         cloturer(d, StatutDemande.VALIDEE, checker, commentaire);
         log.info("Demande utilisateur n°{} validée par {}", d.getId(), checker.getMail());
         return u;
@@ -209,16 +201,5 @@ public class DemandeUtilisateurService {
             }
         }
         return codes;
-    }
-
-    private static boolean modifie(Utilisateur u, DemandeUtilisateur d) {
-        Integer dirActuelle = u.getDirection() == null ? null : u.getDirection().getId();
-        Integer dirProposee = d.getDirection() == null ? null : d.getDirection().getId();
-        return !Objects.equals(u.getMail(), d.getMail())
-                || !Objects.equals(u.getNom(), d.getNom())
-                || !Objects.equals(u.getPrenom(), d.getPrenom())
-                || !Objects.equals(dirActuelle, dirProposee)
-                || u.isActif() != d.isActif()
-                || !u.getCodesRoles().equals(new TreeSet<>(d.getRoles()));
     }
 }

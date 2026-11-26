@@ -1,10 +1,10 @@
 package afg.process.afgprocess.model.utilisateur;
 
+import afg.process.afgprocess.model.Referentiel;
 import afg.process.afgprocess.model.procedure.Direction;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -12,32 +12,38 @@ import java.util.TreeSet;
 import java.util.stream.Collectors;
 
 /**
- * Utilisateur autorisé dans l'application. Le mot de passe n'est pas stocké :
- * il est vérifié par l'Active Directory, la base ne sert qu'aux habilitations.
+ * Collaborateur, lu dans le référentiel commun (referentiel.utilisateur) : l'identité, la
+ * direction et le statut actif sont gérés par l'appli achat et sont ici en lecture seule
+ * (aucun setter, colonnes non modifiables). Le mot de passe n'est pas stocké : il est vérifié
+ * par l'Active Directory.
+ *
+ * <p>Seuls les rôles de cette appli (process.utilisateur_role) se modifient ici.
  */
 @Getter
-@Setter
 @NoArgsConstructor
 @Entity
-@Table(name = "utilisateur")
+@Table(name = "utilisateur", schema = Referentiel.SCHEMA)
 public class Utilisateur {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id_utilisateur")
+    @Column(name = "id_utilisateur", insertable = false, updatable = false)
     private int id;
 
+    @Column(insertable = false, updatable = false)
     private String nom;
+
+    @Column(insertable = false, updatable = false)
     private String prenom;
 
-    @Column(nullable = false, unique = true)
+    @Column(insertable = false, updatable = false)
     private String mail;
 
-    /** Direction de rattachement du collaborateur (facultative : utile pour le suivi). */
+    /** Direction de rattachement (referentiel.service), facultative. */
     @ManyToOne
-    @JoinColumn(name = "id_direction")
+    @JoinColumn(name = "id_service", insertable = false, updatable = false)
     private Direction direction;
 
+    /** Rôles de cette appli : table process.utilisateur_role (schéma par défaut). */
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
             name = "utilisateur_role",
@@ -46,8 +52,8 @@ public class Utilisateur {
     )
     private Set<Role> roles = new HashSet<>();
 
-    /** Un collaborateur parti est désactivé (jamais supprimé) : il ne peut plus se connecter. */
-    @Column(name = "actif", nullable = false, columnDefinition = "boolean not null default true")
+    /** Un collaborateur parti est désactivé dans l'appli achat : il ne peut plus se connecter. */
+    @Column(name = "actif", insertable = false, updatable = false)
     private boolean actif = true;
 
     public boolean hasRole(RoleApplication role) {

@@ -1,19 +1,24 @@
--- Initialisation : rôle ADMIN et premier compte autorisé à se connecter.
--- À exécuter une fois sur la base de l'application (PROCESS_UAT, PROCESS_PREPROD…), après le premier démarrage
--- de l'application (Hibernate crée les tables role, utilisateur, utilisateur_role).
+-- Initialisation : rôle ADMIN de l'appli process pour un premier collaborateur.
+-- À exécuter (en tant que postgres) sur la base commune (ACHAT_APPROV_PREPROD, ACHAT_APPROV_PROD…),
+-- après 07_schema_process.sql (AFG-approv-achat/scriptSQL/PROD).
+--
+-- Le collaborateur doit déjà exister dans le référentiel : les comptes se créent dans l'appli achat.
+-- Remplacer l'adresse ci-dessous avant exécution.
 
-INSERT INTO role (role)
+INSERT INTO process.role (role)
 VALUES ('ADMIN')
 ON CONFLICT (role) DO NOTHING;
 
-INSERT INTO utilisateur (nom, prenom, mail, actif)
-VALUES ('RANDRIAMBOLOLONA', 'Kaloina', 'kaloina.randriambololona@afgbank.mg', true)
-ON CONFLICT (mail) DO NOTHING;
-
-INSERT INTO utilisateur_role (id_utilisateur, id_role)
+INSERT INTO process.utilisateur_role (id_utilisateur, id_role)
 SELECT u.id_utilisateur, r.id_role
-FROM utilisateur u, role r
-WHERE u.mail = 'kaloina.randriambololona@afgbank.mg'
+FROM referentiel.utilisateur u, process.role r
+WHERE lower(u.mail) = lower('kaloina.randriambololona@afgbank.mg')
   AND r.role = 'ADMIN'
-  AND NOT EXISTS (SELECT 1 FROM utilisateur_role ur
-                  WHERE ur.id_utilisateur = u.id_utilisateur AND ur.id_role = r.id_role);
+ON CONFLICT DO NOTHING;
+
+-- Contrôle : doit afficher le collaborateur (aucune ligne = adresse absente du référentiel)
+SELECT u.mail, r.role
+FROM process.utilisateur_role ur
+JOIN process.role r ON r.id_role = ur.id_role
+JOIN referentiel.utilisateur u ON u.id_utilisateur = ur.id_utilisateur
+WHERE r.role = 'ADMIN';

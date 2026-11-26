@@ -26,9 +26,10 @@ import org.springframework.web.util.HtmlUtils;
 import java.util.List;
 
 /**
- * Gestion des utilisateurs par l'IT, en maker-checker :
- * IT (consultation), MAKER (saisie des demandes), CHECKER (validation / rejet).
- * Le mot de passe reste vérifié par l'Active Directory : seuls le mail, l'identité et les rôles sont gérés ici.
+ * Habilitations des collaborateurs par l'IT, en maker-checker :
+ * IT (consultation), MAKER (saisie des demandes de rôles), CHECKER (validation / rejet).
+ * Les collaborateurs viennent du référentiel commun : ils se créent et se modifient dans l'appli
+ * achat. Ici, seuls les rôles de cette appli se gèrent ; le mot de passe est celui de l'Active Directory.
  */
 @Controller
 @RequestMapping("/user")
@@ -80,7 +81,7 @@ public class UtilisateurController {
         DemandeUtilisateur d = demandeService.get(id);
         model.addAttribute("demande", d);
         // Valeurs actuelles du compte, pour comparer avec la modification proposée
-        model.addAttribute("actuel", d.getType() == TypeDemande.MODIFICATION && d.isEnAttente()
+        model.addAttribute("actuel", d.isEnAttente() && d.getUtilisateur() != null
                 ? utilisateurService.get(d.getUtilisateur().getId()) : null);
         model.addAttribute("roles", RoleApplication.values());
         model.addAttribute("empechement", demandeService.empechementChecker(d, moi));
@@ -90,10 +91,12 @@ public class UtilisateurController {
 
     // ── Saisie (MAKER) ────────────────────────────────────────────────────
 
-    @PreAuthorize("hasRole('MAKER')")
+    /** Ancienne page « Demande de création » : les comptes se créent dans l'appli achat. */
     @GetMapping("/add")
-    public String add(Model model) {
-        return formulaire(new Utilisateur(), model);
+    public String add(RedirectAttributes ra) {
+        ra.addFlashAttribute("ko", "Les comptes se créent désormais dans l'appli achat. Ici, choisissez un "
+                + "collaborateur dans la liste pour lui donner des rôles.");
+        return "redirect:/user/list";
     }
 
     @PreAuthorize("hasRole('MAKER')")
@@ -104,20 +107,16 @@ public class UtilisateurController {
 
     @PreAuthorize("hasRole('MAKER')")
     @PostMapping("/save")
-    public String save(@RequestParam(required = false) Integer id, @RequestParam String mail,
-                       @RequestParam(required = false) String nom, @RequestParam(required = false) String prenom,
-                       @RequestParam(required = false) Integer idDirection,
-                       @RequestParam(required = false) List<String> roles,
-                       @RequestParam(defaultValue = "false") boolean actif,
+    public String save(@RequestParam Integer id, @RequestParam(required = false) List<String> roles,
                        @AuthenticationPrincipal Utilisateur moi, RedirectAttributes ra) {
         try {
-            DemandeUtilisateur d = demandeService.soumettre(moi, id, mail, nom, prenom, idDirection, roles, actif);
-            ra.addFlashAttribute("ok", "Demande de " + d.getType().getLibelle().toLowerCase() + " pour <b>"
+            DemandeUtilisateur d = demandeService.soumettre(moi, id, roles);
+            ra.addFlashAttribute("ok", "Demande (" + d.getType().getLibelle().toLowerCase() + ") pour <b>"
                     + HtmlUtils.htmlEscape(d.getMail()) + "</b> enregistrée.<br>Elle doit maintenant être validée par un CHECKER.");
             return "redirect:/user/demande/" + d.getId();
         } catch (MetierException e) {
             ra.addFlashAttribute("ko", HtmlUtils.htmlEscape(e.getMessage()));
-            return id == null ? "redirect:/user/add" : "redirect:/user/" + id + "/edit";
+            return "redirect:/user/" + id + "/edit";
         }
     }
 
@@ -137,8 +136,8 @@ public class UtilisateurController {
                           @AuthenticationPrincipal Utilisateur moi, RedirectAttributes ra) {
         try {
             Utilisateur u = demandeService.valider(id, moi, commentaire);
-            ra.addFlashAttribute("ok", "Demande validée : le compte <b>" + HtmlUtils.htmlEscape(u.getMail())
-                    + "</b> est à jour.");
+            ra.addFlashAttribute("ok", "Demande validée : les rôles de <b>" + HtmlUtils.htmlEscape(u.getMail())
+                    + "</b> sont à jour.");
         } catch (MetierException e) {
             ra.addFlashAttribute("ko", HtmlUtils.htmlEscape(e.getMessage()));
         }
@@ -160,7 +159,6 @@ public class UtilisateurController {
 
     private String formulaire(Utilisateur u, Model model) {
         model.addAttribute("utilisateur", u);
-        model.addAttribute("directions", directionService.toutes());
         model.addAttribute("roles", RoleApplication.values());
         return "utilisateur/utilisateur-saisie";
     }
