@@ -38,6 +38,11 @@ public class Utilisateur {
     @Column(insertable = false, updatable = false)
     private String mail;
 
+    /** Poste occupé (referentiel.poste), facultatif. */
+    @ManyToOne
+    @JoinColumn(name = "id_poste", insertable = false, updatable = false)
+    private Poste poste;
+
     /** Direction de rattachement (referentiel.service), facultative. */
     @ManyToOne
     @JoinColumn(name = "id_service", insertable = false, updatable = false)

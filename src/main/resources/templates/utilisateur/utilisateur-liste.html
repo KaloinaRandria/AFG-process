@@ -77,6 +77,7 @@
                         <tr>
                             <th th:replace="~{fragment/liste :: tri('Nom', 'nom')}"></th>
                             <th th:replace="~{fragment/liste :: tri('Mail', 'mail')}"></th>
+                            <th th:replace="~{fragment/liste :: tri('Poste', 'poste.libelle')}"></th>
                             <th th:replace="~{fragment/liste :: tri('Direction', 'direction.code')}"></th>
                             <th>Rôles</th>
                             <th th:replace="~{fragment/liste :: tri('Statut', 'actif')}"></th>
@@ -87,8 +88,14 @@
                         <tr th:each="u : ${page.content}">
                             <td class="fw-bold" th:text="${u.nomComplet}"></td>
                             <td th:text="${u.mail}"></td>
-                            <td th:text="${u.direction != null} ? ${u.direction.code} : '—'"
-                                th:title="${u.direction != null} ? ${u.direction.libelle} : ''"></td>
+                            <td th:text="${u.poste != null and u.poste.libelle != null} ? ${u.poste.libelle} : '—'"></td>
+                            <td>
+                                <th:block th:if="${u.direction != null}">
+                                    <span class="fw-semibold" th:text="${u.direction.code}"></span>
+                                    <span class="d-block small text-muted" th:text="${u.direction.libelle}"></span>
+                                </th:block>
+                                <span th:if="${u.direction == null}">—</span>
+                            </td>
                             <td>
                                 <span th:each="r : ${u.codesRoles}" class="st-badge st-neutre me-1" th:text="${r}"></span>
                                 <span th:if="${u.codesRoles.isEmpty()}" class="text-muted small">Collaborateur</span>

@@ -50,7 +50,7 @@ public class UtilisateurController {
     // ── Consultation (IT, MAKER, CHECKER) ─────────────────────────────────
 
     private static final ListeTri TRI_UTILISATEURS = ListeTri.par(Sort.by("nom", "prenom"),
-            "nom", "mail", "direction.code", "actif");
+            "nom", "mail", "poste.libelle", "direction.code", "actif");
 
     private static final ListeTri TRI_DEMANDES = ListeTri.par(Sort.by(Sort.Direction.DESC, "dateTraitement"),
             "id", "mail", "dateTraitement", "statut", "type");
