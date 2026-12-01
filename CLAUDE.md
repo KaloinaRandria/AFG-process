@@ -33,8 +33,8 @@ Stack : Spring Boot 4.2 (Java 21), Spring MVC + Thymeleaf (rendu serveur, pas de
 ### Base partagée avec l'appli achat (AFG-approv-achat)
 Une seule base PostgreSQL, deux schémas :
 - `process` (schéma par défaut, `hibernate.default_schema`) : tables de cette appli (procédures, questions, évaluations, rôles, demandes…).
-- `referentiel` (constante `model.Referentiel.SCHEMA`) : utilisateurs, postes, directions (table `service`), **en lecture seule** ici. Les entités `Utilisateur`, `Direction`, `Poste` n'ont pas de setters et leurs colonnes sont `insertable = false, updatable = false`. Comptes et directions se créent dans l'appli achat. Seuls les rôles de cette appli (`process.utilisateur_role`) se modifient ici.
-- Référence du plan : `AFG-approv-achat/docs/plan-migration-referentiel.md`.
+- `referentiel` (constante `model.Referentiel.SCHEMA`) : utilisateurs, postes, directions (table `service`), **en lecture seule** ici. Les entités `Utilisateur`, `Direction`, `Poste` n'ont pas de setters et leurs colonnes sont `insertable = false, updatable = false`. Comptes, postes et directions se créent et se modifient dans l'application RH **afg-rh** (seule à écrire dans le référentiel depuis la phase 4 de son plan). Seuls les rôles de cette appli (`process.utilisateur_role`) se modifient ici.
+- Référence des plans : `AFG-approv-achat/docs/plan-migration-referentiel.md`, puis `afg-rh/docs/plan-centralisation-referentiel.md`.
 
 ### Sécurité
 `MyAuthenticationProvider` : mot de passe vérifié par l'AD (`ActiveDirectory`), puis l'utilisateur doit exister et être actif dans `referentiel.utilisateur`. Le principal est l'entité `Utilisateur` elle-même (récupérée dans les contrôleurs par `@AuthenticationPrincipal Utilisateur moi`). Les autorités sont `ROLE_` + les codes de `RoleApplication` : `ADMIN`, `IT`, `MAKER`, `CHECKER` ; `RolesInitializer` crée au démarrage les rôles manquants. La gestion des utilisateurs suit le principe des quatre yeux (`DemandeUtilisateur` : un MAKER saisit, un CHECKER différent valide). CSRF actif : les formulaires doivent utiliser `th:action`. Une seule session par utilisateur.

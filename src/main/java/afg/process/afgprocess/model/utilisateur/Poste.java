@@ -7,7 +7,7 @@ import lombok.NoArgsConstructor;
 
 /**
  * Poste d'un collaborateur, lu dans le référentiel commun (referentiel.poste), en lecture seule :
- * les postes se gèrent dans l'appli achat.
+ * les postes se gèrent dans l'application RH (afg-rh).
  */
 @Getter
 @NoArgsConstructor

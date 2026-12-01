@@ -7,7 +7,7 @@ import lombok.NoArgsConstructor;
 
 /**
  * Direction de la banque, lue dans le référentiel commun (referentiel.service) : chaque
- * direction possède ses procédures. Les directions se créent et se modifient dans l'appli achat
+ * direction possède ses procédures. Les directions se créent et se modifient dans l'application RH (afg-rh)
  * (écran Organisation) ; ici elles sont en lecture seule.
  */
 @Getter

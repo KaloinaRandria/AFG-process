@@ -13,10 +13,10 @@ import java.util.stream.Collectors;
 
 /**
  * Directions, lues dans le référentiel commun (lecture seule). Elles se créent, se renomment et se
- * désactivent dans l'appli achat.
+ * désactivent dans l'application RH (afg-rh).
  *
- * <p>Le dossier des PDF d'une direction porte son code : si une direction est renommée dans l'appli
- * achat, les PDF déjà enregistrés restent lisibles (chaque procédure garde le chemin complet de son
+ * <p>Le dossier des PDF d'une direction porte son code : si une direction est renommée dans l'application
+ * RH (afg-rh), les PDF déjà enregistrés restent lisibles (chaque procédure garde le chemin complet de son
  * fichier) ; les nouveaux PDF iront dans un dossier au nouveau code.
  */
 @Service
