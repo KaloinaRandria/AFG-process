@@ -9,117 +9,236 @@
     <th:block th:insert="~{fragment/load_css :: load_css}"></th:block>
     <th:block th:insert="~{fragment/font :: font}"></th:block>
     <th:block th:insert="~{fragment/load_script :: load_script}"></th:block>
+    <style>
+        tr.utilisateur-inactif td { color: var(--bs-secondary-color, #6c757d); }
+        tr.utilisateur-inactif td .fw-semibold { text-decoration: line-through; }
+        .th-tri-lien { color: inherit; text-decoration: none; white-space: nowrap; }
+        .th-tri-lien:hover { color: inherit; text-decoration: underline; }
+        .badge-role { font-weight: 500; }
+    </style>
 </head>
+
 <body>
 <div th:replace="~{fragment/sidebar :: sidebar}"></div>
+
 <div class="main-content">
     <section>
-        <div th:replace="~{fragment/load_pop_up :: pop_up}"></div>
-
-        <div class="d-flex justify-content-between align-items-center mb-4 page-actions gap-2">
-            <h1><i class="fas fa-users"></i> Utilisateurs</h1>
+        <!-- En-tête -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="fw-bold text-gradient-blue mb-0">
+                <i class="fas fa-users me-3 icon-gradient-blue"></i> Utilisateurs
+            </h1>
             <div class="d-flex gap-2">
-                <a th:href="@{/user/demandes}" class="btn btn-outline-secondary">
+                <a th:href="@{/user/demandes}" class="btn btn-outline-gradient-blue">
                     <i class="fas fa-user-check me-1"></i> Demandes
+                    <span class="badge bg-warning text-dark ms-1"
+                          th:if="${nbDemandesEnAttente != null and nbDemandesEnAttente > 0}"
+                          th:text="${nbDemandesEnAttente}">0</span>
                 </a>
             </div>
         </div>
 
-        <div class="alert alert-info small">
-            <i class="fas fa-info-circle"></i>
-            Les collaborateurs viennent du référentiel commun : ils se créent, se modifient et se désactivent
-            dans l'application RH (afg-rh). Ici, on gère seulement leurs <b>rôles</b> dans cette application
-            (bouton <i class="fas fa-user-shield"></i>).
+        <div class="alert alert-primary py-2 small">
+            <i class="fas fa-id-badge me-1"></i>
+            Les comptes (nom, mail, poste, direction, actif / désactivé), les postes et les directions se gèrent
+            dans l'application <strong>RH (afg-rh)</strong> : ils sont repris ici automatiquement. Dans cette
+            application, seuls les <strong>rôles</strong> se modifient.
         </div>
 
-        <form th:replace="~{fragment/liste :: filtres(~{::champs}, ${filtre.actif}, '')}">
-            <th:block th:ref="champs">
-                <div class="col-md-4 col-xl-3">
-                    <label class="form-label" for="q">Recherche</label>
-                    <input type="search" class="form-control form-control-sm" id="q" name="q" th:value="${filtre.q}"
-                           placeholder="Nom, prénom ou mail…">
-                </div>
-                <div class="col-md-4 col-xl-3">
-                    <label class="form-label" for="direction">Direction</label>
-                    <select class="form-select form-select-sm" id="direction" name="direction">
-                        <option value="">Toutes</option>
-                        <option th:each="d : ${directions}" th:value="${d.id}" th:text="${d.nomAffiche}"
-                                th:selected="${filtre.direction == d.id}"></option>
-                    </select>
-                </div>
-                <div class="col-md-4 col-xl-2">
-                    <label class="form-label" for="role">Rôle</label>
-                    <select class="form-select form-select-sm" id="role" name="role">
-                        <option value="">Tous</option>
-                        <option value="COLLABORATEUR" th:selected="${filtre.role == 'COLLABORATEUR'}">Collaborateur (sans rôle)</option>
-                        <option th:each="r : ${roles}" th:value="${r.name()}" th:text="${r.libelle}"
-                                th:selected="${filtre.role == r.name()}"></option>
-                    </select>
-                </div>
-                <div class="col-md-4 col-xl-2">
-                    <label class="form-label" for="statut">Statut</label>
-                    <select class="form-select form-select-sm" id="statut" name="statut">
-                        <option value="">Tous</option>
-                        <option value="ACTIFS" th:selected="${filtre.statut == 'ACTIFS'}">Actifs</option>
-                        <option value="INACTIFS" th:selected="${filtre.statut == 'INACTIFS'}">Désactivés</option>
-                    </select>
-                </div>
-            </th:block>
-        </form>
+        <!-- Maker : les changements partent en validation -->
+        <div class="alert alert-info py-2 small" sec:authorize="hasRole('MAKER')">
+            <i class="fas fa-info-circle me-1"></i>
+            Vos modifications de rôles sont envoyées pour validation et ne s'appliquent qu'après
+            l'accord d'une autre personne (CHECKER).
+        </div>
 
-        <div class="card">
-            <div class="card-body p-0">
-                <div th:if="${page.empty}" class="text-muted text-center py-5"
-                     th:text="${filtre.actif} ? 'Aucun utilisateur ne correspond aux filtres.' : 'Aucun utilisateur.'"></div>
-                <div class="table-responsive" th:unless="${page.empty}">
-                    <table class="table table-hover align-middle mb-0">
+        <div th:replace="~{fragment/load_pop_up :: pop_up}"></div>
+
+        <!-- Filtres -->
+        <div class="card shadow-lg border-0 mb-3">
+            <div class="card-body">
+                <form method="get" th:action="@{/user/list}" id="filtresForm" class="row g-2 align-items-end">
+                    <input type="hidden" name="sort" th:if="${liste.triCourant() != null}" th:value="${liste.triCourant()}">
+
+                    <div class="col-md-3">
+                        <label class="form-label mb-1" for="q">Rechercher</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-search"></i></span>
+                            <input class="form-control" type="search" id="q" name="q"
+                                   th:value="${filtre.q}" placeholder="Nom, prénom ou mail" autofocus>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label mb-1" for="direction">Direction</label>
+                        <select class="form-select filtre-auto" id="direction" name="direction"
+                                data-placeholder="Toutes les directions">
+                            <option value="">Toutes les directions</option>
+                            <option th:each="d : ${directions}" th:value="${d.id}" th:text="${d.nomAffiche}"
+                                    th:selected="${filtre.direction == d.id}"></option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-2">
+                        <label class="form-label mb-1" for="role">Rôle</label>
+                        <select class="form-select filtre-auto" id="role" name="role">
+                            <option value="">Tous les rôles</option>
+                            <option value="COLLABORATEUR" th:selected="${filtre.role == 'COLLABORATEUR'}">Collaborateur (sans rôle)</option>
+                            <option th:each="r : ${roles}" th:value="${r.name()}" th:text="${r.libelle}"
+                                    th:selected="${filtre.role == r.name()}"></option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-2">
+                        <label class="form-label mb-1" for="statut">Statut</label>
+                        <select class="form-select filtre-auto" id="statut" name="statut">
+                            <option value="">Tous</option>
+                            <option value="ACTIFS" th:selected="${filtre.statut == 'ACTIFS'}">Actifs</option>
+                            <option value="INACTIFS" th:selected="${filtre.statut == 'INACTIFS'}">Désactivés</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-2">
+                        <label class="form-label mb-1" for="fTaille">Par page</label>
+                        <select class="form-select filtre-auto" id="fTaille" name="size">
+                            <option th:each="t : ${ {10, 20, 50, 100} }" th:value="${t}" th:text="${t}"
+                                    th:selected="${t == page.size}"></option>
+                        </select>
+                    </div>
+
+                    <div class="col-12 d-flex gap-2 mt-2">
+                        <button class="btn btn-gradient-blue" type="submit">
+                            <i class="fas fa-filter me-1"></i> Filtrer
+                        </button>
+                        <a class="btn btn-outline-secondary" th:href="${liste.reinitialiser()}">Réinitialiser</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Tableau -->
+        <div class="card shadow-lg border-0">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover table-bordered align-middle dt-head-gradient mb-0">
                         <thead>
                         <tr>
-                            <th th:replace="~{fragment/liste :: tri('Nom', 'nom')}"></th>
-                            <th th:replace="~{fragment/liste :: tri('Mail', 'mail')}"></th>
-                            <th th:replace="~{fragment/liste :: tri('Poste', 'poste.libelle')}"></th>
-                            <th th:replace="~{fragment/liste :: tri('Direction', 'direction.code')}"></th>
-                            <th>Rôles</th>
-                            <th th:replace="~{fragment/liste :: tri('Statut', 'actif')}"></th>
-                            <th></th>
+                            <th>
+                                <a class="th-tri-lien" th:href="${liste.tri('nom')}">
+                                    <i class="fas fa-user me-2 icon-gradient-light-blue"></i>Utilisateur
+                                    <i class="fas ms-1" th:classappend="${liste.triIcone('nom')}"></i>
+                                </a>
+                            </th>
+                            <th>
+                                <a class="th-tri-lien" th:href="${liste.tri('direction.code')}">
+                                    <i class="fas fa-building me-2 icon-gradient-light-blue"></i>Direction / poste
+                                    <i class="fas ms-1" th:classappend="${liste.triIcone('direction.code')}"></i>
+                                </a>
+                            </th>
+                            <th><i class="fas fa-user-shield me-2 icon-gradient-light-blue"></i>Rôles</th>
+                            <th class="text-center">
+                                <a class="th-tri-lien" th:href="${liste.tri('actif')}">
+                                    Statut <i class="fas ms-1" th:classappend="${liste.triIcone('actif')}"></i>
+                                </a>
+                            </th>
+                            <th class="text-center" style="width: 1%;">Actions</th>
                         </tr>
                         </thead>
                         <tbody>
-                        <tr th:each="u : ${page.content}">
-                            <td class="fw-bold" th:text="${u.nomComplet}"></td>
-                            <td th:text="${u.mail}"></td>
-                            <td th:text="${u.poste != null and u.poste.libelle != null} ? ${u.poste.libelle} : '—'"></td>
+                        <tr th:each="u : ${page.content}" th:classappend="${!u.actif} ? 'utilisateur-inactif'"
+                            th:with="attente=${enAttente.contains(u.id)}">
                             <td>
-                                <th:block th:if="${u.direction != null}">
-                                    <span class="fw-semibold" th:text="${u.direction.code}"></span>
-                                    <span class="d-block small text-muted" th:text="${u.direction.libelle}"></span>
-                                </th:block>
-                                <span th:if="${u.direction == null}">—</span>
+                                <div class="fw-semibold" th:text="${u.nomComplet}"></div>
+                                <a th:if="${attente}" th:href="@{/user/demandes}"
+                                   class="badge bg-warning text-dark text-decoration-none">
+                                    <i class="fas fa-hourglass-half me-1"></i>Demande en attente
+                                </a>
+                                <small class="text-muted d-block" th:text="${u.mail}"></small>
                             </td>
                             <td>
-                                <span th:each="r : ${u.codesRoles}" class="st-badge st-neutre me-1" th:text="${r}"></span>
+                                <div th:if="${u.direction != null}">
+                                    <span class="fw-semibold" th:text="${u.direction.code}"></span>
+                                    <span class="text-muted" th:text="${' — ' + u.direction.libelle}"></span>
+                                </div>
+                                <div th:if="${u.direction == null}">—</div>
+                                <small class="text-muted" th:if="${u.poste != null and u.poste.libelle != null}"
+                                       th:text="${u.poste.libelle}"></small>
+                            </td>
+                            <td>
+                                <span th:each="r : ${u.codesRoles}" class="badge bg-gradient-blue badge-role me-1 mb-1"
+                                      th:text="${r}"></span>
                                 <span th:if="${u.codesRoles.isEmpty()}" class="text-muted small">Collaborateur</span>
                             </td>
-                            <td>
-                                <span class="st-badge" th:classappend="${u.actif} ? 'st-acquis' : 'st-neutre'"
-                                      th:text="${u.actif} ? 'Actif' : 'Désactivé'"></span>
-                                <span th:if="${enAttente.contains(u.id)}" class="st-badge st-encours">Demande en attente</span>
+                            <td class="text-center">
+                                <span th:if="${u.actif}" class="badge bg-success">Actif</span>
+                                <span th:unless="${u.actif}" class="badge bg-secondary">Désactivé</span>
                             </td>
-                            <td class="text-end">
-                                <a sec:authorize="hasRole('MAKER')" th:unless="${enAttente.contains(u.id)}"
-                                   th:href="@{/user/{id}/edit(id=${u.id})}" class="btn btn-sm btn-outline-secondary"
-                                   title="Demande de rôles">
-                                    <i class="fas fa-user-shield"></i>
+                            <td class="text-nowrap text-center">
+                                <span th:if="${attente}" sec:authorize="hasRole('MAKER')" class="text-muted small"
+                                      title="Une demande attend une validation pour ce compte"><i class="fas fa-hourglass-half"></i></span>
+                                <a sec:authorize="hasRole('MAKER')" th:unless="${attente}"
+                                   th:href="@{/user/{id}/edit(id=${u.id})}" class="btn btn-sm btn-outline-primary"
+                                   title="Demande de modification des rôles">
+                                    <i class="fas fa-edit"></i>
                                 </a>
+                            </td>
+                        </tr>
+
+                        <tr th:if="${page.empty}">
+                            <td colspan="5" class="text-center text-muted py-4">
+                                <i class="fas fa-inbox fa-2x mb-2 d-block"></i>
+                                <span th:text="${filtre.actif} ? 'Aucun utilisateur ne correspond à ces critères.' : 'Aucun utilisateur.'"></span>
                             </td>
                         </tr>
                         </tbody>
                     </table>
                 </div>
+
+                <!-- Pagination -->
+                <div th:if="${page.totalElements > 0}"
+                     class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-3">
+                    <span class="text-muted small"
+                          th:text="'Affichage ' + ${page.number * page.size + 1} + '–' + ${page.number * page.size + page.numberOfElements}
+                                   + ' sur ' + ${page.totalElements}"></span>
+                    <nav th:if="${page.totalPages > 1}" aria-label="Pagination">
+                        <ul class="pagination pagination-sm mb-0">
+                            <li class="page-item" th:classappend="${page.first} ? 'disabled'">
+                                <a class="page-link" th:href="${liste.page(0)}" aria-label="Première page">&laquo;</a>
+                            </li>
+                            <li class="page-item" th:classappend="${page.first} ? 'disabled'">
+                                <a class="page-link" th:href="${liste.page(page.number - 1)}" aria-label="Page précédente">&lsaquo;</a>
+                            </li>
+                            <li class="page-item" th:each="n : ${liste.fenetre(page)}" th:classappend="${n == page.number} ? 'active'">
+                                <a class="page-link" th:href="${liste.page(n)}" th:text="${n + 1}"></a>
+                            </li>
+                            <li class="page-item" th:classappend="${page.last} ? 'disabled'">
+                                <a class="page-link" th:href="${liste.page(page.number + 1)}" aria-label="Page suivante">&rsaquo;</a>
+                            </li>
+                            <li class="page-item" th:classappend="${page.last} ? 'disabled'">
+                                <a class="page-link" th:href="${liste.page(page.totalPages - 1)}" aria-label="Dernière page">&raquo;</a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
             </div>
-            <div th:replace="~{fragment/liste :: pagination(${page})}"></div>
         </div>
     </section>
 </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Recherche dans les directions, envoi automatique des listes déroulantes
+        if (window.jQuery && $.fn.select2) {
+            $('#direction').select2({
+                theme: 'bootstrap-5', width: '100%', allowClear: true,
+                placeholder: $('#direction').data('placeholder')
+            });
+        }
+        $('.filtre-auto').on('change', function () {
+            document.getElementById('filtresForm').submit();
+        });
+    });
+</script>
+
 </body>
 </html>
