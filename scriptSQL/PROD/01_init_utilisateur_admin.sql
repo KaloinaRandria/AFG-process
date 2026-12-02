@@ -1,8 +1,9 @@
--- Initialisation : rôle ADMIN de l'appli process pour un premier collaborateur.
--- À exécuter (en tant que postgres) sur la base commune (ACHAT_APPROV_PREPROD, ACHAT_APPROV_PROD…),
--- après 07_schema_process.sql (AFG-approv-achat/scriptSQL/PROD).
+-- 01 — Initialisation (PROD) : rôle ADMIN de l'appli process pour un premier collaborateur.
+-- À exécuter (en tant que postgres) sur la base commune ACHAT_APPROV_PROD,
+-- après la série AFG-approv-achat/scriptSQL/PROD (07 : schéma process ; 15 : reprise du référentiel).
+-- Inutile en PREPROD et en dev (rôles repris de PROCESS_PREPROD le 26/11/2026).
 --
--- Le collaborateur doit déjà exister dans le référentiel : les comptes se créent dans l'appli achat.
+-- Le collaborateur doit déjà exister dans le référentiel : les comptes se créent dans afg-rh.
 -- Remplacer l'adresse ci-dessous avant exécution.
 
 INSERT INTO process.role (role)
