@@ -13,7 +13,7 @@ import java.util.stream.Collectors;
 
 /**
  * Collaborateur, lu dans le référentiel commun (referentiel.utilisateur) : l'identité, la
- * direction et le statut actif sont gérés par l'appli achat et sont ici en lecture seule
+ * direction et le statut actif sont gérés par l'application RH (afg-rh) et sont ici en lecture seule
  * (aucun setter, colonnes non modifiables). Le mot de passe n'est pas stocké : il est vérifié
  * par l'Active Directory.
  *
@@ -57,7 +57,7 @@ public class Utilisateur {
     )
     private Set<Role> roles = new HashSet<>();
 
-    /** Un collaborateur parti est désactivé dans l'appli achat : il ne peut plus se connecter. */
+    /** Un collaborateur parti est désactivé dans l'application RH (afg-rh) : il ne peut plus se connecter. */
     @Column(name = "actif", insertable = false, updatable = false)
     private boolean actif = true;
 

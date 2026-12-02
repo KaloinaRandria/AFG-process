@@ -43,7 +43,7 @@ public class UtilisateurService {
     /**
      * Applique une demande validée : remplace les rôles de cette appli du collaborateur par ceux
      * de la demande. Seule la table process.utilisateur_role est modifiée : l'identité du
-     * collaborateur appartient au référentiel (appli achat).
+     * collaborateur appartient au référentiel (application RH, afg-rh).
      * Appelé uniquement par le circuit de validation (DemandeUtilisateurService).
      */
     @Transactional

@@ -22,7 +22,7 @@ Stack : Spring Boot 4.2 (Java 21), Spring MVC + Thymeleaf (rendu serveur, pas de
 
 ## Configuration
 
-- `application.properties` contient les valeurs de **production** ; le profil `dev` (`application-dev.properties`) les remplace : mails seulement tracés dans les logs (`app.mail.enabled=false`), connexion de test sans AD (`app.auth.test-login.*`) pour une liste de comptes qui doivent exister en base.
+- `application.properties` contient les valeurs de **production** ; le profil `dev` (`application-dev.properties`) les remplace : base de développement `ACHAT_APPROV_DEV` avec le login `process_dev_app` (mot de passe : clé `dev.datasource.password` dans `application-secret.properties` ; ne jamais développer sur `ACHAT_APPROV_PREPROD`, réservée à la recette ; base recréée par `afg-rh/scriptSQL/DEV/creer_base_dev.ps1`), mails seulement tracés dans les logs (`app.mail.enabled=false`), connexion de test sans AD (`app.auth.test-login.*`) pour une liste de comptes qui doivent exister en base.
 - Secrets (mot de passe BD, compte de service AD, mot de passe des comptes de test) dans `application-secret.properties`, non suivi par Git ; modèle : `application-secret.properties.example`.
 - `spring.jpa.hibernate.ddl-auto=validate` : Hibernate ne modifie jamais la base. Toute évolution de schéma passe par un script SQL dans `scriptSQL/`, exécuté avant le déploiement (exception volontaire : variable d'environnement `DDL_AUTO=update`). Après une modification d'entité, écrire le script et lancer `SchemaValidationTest`.
 - Le login BD applicatif (`<base>_app`, cf. `scriptSQL/login_applicatif.sql`) n'a aucun droit DDL ; ce script doit rester identique à celui de l'appli achat (`AFG-approv-achat/scriptSQL/PROD/05_login_applicatif.sql`).
@@ -33,8 +33,8 @@ Stack : Spring Boot 4.2 (Java 21), Spring MVC + Thymeleaf (rendu serveur, pas de
 ### Base partagée avec l'appli achat (AFG-approv-achat)
 Une seule base PostgreSQL, deux schémas :
 - `process` (schéma par défaut, `hibernate.default_schema`) : tables de cette appli (procédures, questions, évaluations, rôles, demandes…).
-- `referentiel` (constante `model.Referentiel.SCHEMA`) : utilisateurs, postes, directions (table `service`), **en lecture seule** ici. Les entités `Utilisateur`, `Direction`, `Poste` n'ont pas de setters et leurs colonnes sont `insertable = false, updatable = false`. Comptes et directions se créent dans l'appli achat. Seuls les rôles de cette appli (`process.utilisateur_role`) se modifient ici.
-- Référence du plan : `AFG-approv-achat/docs/plan-migration-referentiel.md`.
+- `referentiel` (constante `model.Referentiel.SCHEMA`) : utilisateurs, postes, directions (table `service`), **en lecture seule** ici. Les entités `Utilisateur`, `Direction`, `Poste` n'ont pas de setters et leurs colonnes sont `insertable = false, updatable = false`. Comptes, postes et directions se créent et se modifient dans l'application RH **afg-rh** (seule à écrire dans le référentiel depuis la phase 4 de son plan). Seuls les rôles de cette appli (`process.utilisateur_role`) se modifient ici.
+- Référence des plans : `AFG-approv-achat/docs/plan-migration-referentiel.md`, puis `afg-rh/docs/plan-centralisation-referentiel.md`.
 
 ### Sécurité
 `MyAuthenticationProvider` : mot de passe vérifié par l'AD (`ActiveDirectory`), puis l'utilisateur doit exister et être actif dans `referentiel.utilisateur`. Le principal est l'entité `Utilisateur` elle-même (récupérée dans les contrôleurs par `@AuthenticationPrincipal Utilisateur moi`). Les autorités sont `ROLE_` + les codes de `RoleApplication` : `ADMIN`, `IT`, `MAKER`, `CHECKER` ; `RolesInitializer` crée au démarrage les rôles manquants. La gestion des utilisateurs suit le principe des quatre yeux (`DemandeUtilisateur` : un MAKER saisit, un CHECKER différent valide). CSRF actif : les formulaires doivent utiliser `th:action`. Une seule session par utilisateur.

@@ -28,8 +28,8 @@ import java.util.List;
 /**
  * Habilitations des collaborateurs par l'IT, en maker-checker :
  * IT (consultation), MAKER (saisie des demandes de rôles), CHECKER (validation / rejet).
- * Les collaborateurs viennent du référentiel commun : ils se créent et se modifient dans l'appli
- * achat. Ici, seuls les rôles de cette appli se gèrent ; le mot de passe est celui de l'Active Directory.
+ * Les collaborateurs viennent du référentiel commun : ils se créent et se modifient dans l'application
+ * RH (afg-rh). Ici, seuls les rôles de cette appli se gèrent ; le mot de passe est celui de l'Active Directory.
  */
 @Controller
 @RequestMapping("/user")
@@ -91,10 +91,10 @@ public class UtilisateurController {
 
     // ── Saisie (MAKER) ────────────────────────────────────────────────────
 
-    /** Ancienne page « Demande de création » : les comptes se créent dans l'appli achat. */
+    /** Ancienne page « Demande de création » : les comptes se créent dans l'application RH (afg-rh). */
     @GetMapping("/add")
     public String add(RedirectAttributes ra) {
-        ra.addFlashAttribute("ko", "Les comptes se créent désormais dans l'appli achat. Ici, choisissez un "
+        ra.addFlashAttribute("ko", "Les comptes se créent désormais dans l'application RH (afg-rh). Ici, choisissez un "
                 + "collaborateur dans la liste pour lui donner des rôles.");
         return "redirect:/user/list";
     }

@@ -19,7 +19,7 @@ import java.util.*;
  * Circuit maker-checker des habilitations : un MAKER saisit une demande de rôles pour un
  * collaborateur du référentiel, un CHECKER différent la valide (les rôles sont alors
  * appliqués) ou la rejette avec un motif. Personne ne traite une demande qui le concerne ou
- * qu'il a saisie lui-même. Les comptes eux-mêmes se gèrent dans l'appli achat.
+ * qu'il a saisie lui-même. Les comptes eux-mêmes se gèrent dans l'application RH (afg-rh).
  */
 @Slf4j
 @Service
@@ -69,7 +69,7 @@ public class DemandeUtilisateurService {
     /**
      * Saisie d'une demande de rôles par un MAKER, pour un collaborateur du référentiel.
      * Les comptes eux-mêmes (création, identité, direction, désactivation) se gèrent dans
-     * l'appli achat : la demande ne porte que sur les rôles de cette appli. L'identité du
+     * l'application RH (afg-rh) : la demande ne porte que sur les rôles de cette appli. L'identité du
      * collaborateur y est recopiée pour l'historique.
      */
     @Transactional
@@ -83,12 +83,12 @@ public class DemandeUtilisateurService {
             throw new MetierException("Vous ne pouvez pas saisir de demande sur votre propre compte.");
         }
         if (!cible.isActif()) {
-            throw new MetierException("Ce compte est désactivé dans le référentiel (appli achat) : "
+            throw new MetierException("Ce compte est désactivé dans le référentiel (application RH, afg-rh) : "
                     + "il faut d'abord le réactiver là-bas.");
         }
         if (cible.getMail() == null || cible.getMail().isBlank()) {
             throw new MetierException("Ce collaborateur n'a pas d'adresse mail dans le référentiel : "
-                    + "il ne pourrait pas se connecter. Complétez sa fiche dans l'appli achat.");
+                    + "il ne pourrait pas se connecter. Complétez sa fiche dans l'application RH (afg-rh).");
         }
         if (demandeRepository.existsByStatutAndUtilisateurId(StatutDemande.EN_ATTENTE, cible.getId())) {
             throw new MetierException("Une demande est déjà en attente de validation pour ce compte.");
@@ -134,7 +134,7 @@ public class DemandeUtilisateurService {
         if (d.getUtilisateur() == null) {
             // Demande de création de compte saisie avant le référentiel commun : plus applicable
             throw new MetierException("Cette demande crée un compte : les comptes se créent désormais "
-                    + "dans l'appli achat. Rejetez-la, puis saisissez une demande de rôles.");
+                    + "dans l'application RH (afg-rh). Rejetez-la, puis saisissez une demande de rôles.");
         }
         Utilisateur u = utilisateurService.appliquerRoles(d);
         cloturer(d, StatutDemande.VALIDEE, checker, commentaire);

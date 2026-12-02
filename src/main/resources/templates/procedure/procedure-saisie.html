@@ -25,7 +25,7 @@
 
         <div class="alert alert-warning" th:if="${#lists.isEmpty(directions)}">
             <i class="fas fa-exclamation-triangle"></i>
-            Aucune direction active : les directions se créent dans l'appli achat (écran Organisation).
+            Aucune direction active : les directions se créent dans l'application RH (afg-rh).
         </div>
 
         <form th:action="@{/procedure/save}" th:object="${form}" method="post" enctype="multipart/form-data"

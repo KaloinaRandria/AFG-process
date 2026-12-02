@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 
 /**
  * Consultation des directions (administrateurs). Elles viennent du référentiel commun et se gèrent
- * dans l'appli achat : cette page est en lecture seule.
+ * dans l'application RH (afg-rh) : cette page est en lecture seule.
  */
 @Controller
 @RequestMapping("/direction")
