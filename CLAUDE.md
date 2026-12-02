@@ -22,7 +22,7 @@ Stack : Spring Boot 4.2 (Java 21), Spring MVC + Thymeleaf (rendu serveur, pas de
 
 ## Configuration
 
-- `application.properties` contient les valeurs de **production** ; le profil `dev` (`application-dev.properties`) les remplace : mails seulement tracés dans les logs (`app.mail.enabled=false`), connexion de test sans AD (`app.auth.test-login.*`) pour une liste de comptes qui doivent exister en base.
+- `application.properties` contient les valeurs de **production** ; le profil `dev` (`application-dev.properties`) les remplace : base de développement `ACHAT_APPROV_DEV` avec le login `process_dev_app` (mot de passe : clé `dev.datasource.password` dans `application-secret.properties` ; ne jamais développer sur `ACHAT_APPROV_PREPROD`, réservée à la recette ; base recréée par `afg-rh/scriptSQL/DEV/creer_base_dev.ps1`), mails seulement tracés dans les logs (`app.mail.enabled=false`), connexion de test sans AD (`app.auth.test-login.*`) pour une liste de comptes qui doivent exister en base.
 - Secrets (mot de passe BD, compte de service AD, mot de passe des comptes de test) dans `application-secret.properties`, non suivi par Git ; modèle : `application-secret.properties.example`.
 - `spring.jpa.hibernate.ddl-auto=validate` : Hibernate ne modifie jamais la base. Toute évolution de schéma passe par un script SQL dans `scriptSQL/`, exécuté avant le déploiement (exception volontaire : variable d'environnement `DDL_AUTO=update`). Après une modification d'entité, écrire le script et lancer `SchemaValidationTest`.
 - Le login BD applicatif (`<base>_app`, cf. `scriptSQL/login_applicatif.sql`) n'a aucun droit DDL ; ce script doit rester identique à celui de l'appli achat (`AFG-approv-achat/scriptSQL/PROD/05_login_applicatif.sql`).
