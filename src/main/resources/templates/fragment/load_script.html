@@ -228,6 +228,15 @@
             });
         })();
     </script>
+    <!-- Barres de filtres des listes (fragment/liste :: filtres) : une liste déroulante relance la recherche -->
+    <script>
+        document.addEventListener('change', function (e) {
+            const champ = e.target;
+            if (champ.tagName === 'SELECT' && champ.form && champ.form.classList.contains('filtres')) {
+                champ.form.submit();
+            }
+        });
+    </script>
     <!-- UN SEUL jQuery au début -->
     <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
 

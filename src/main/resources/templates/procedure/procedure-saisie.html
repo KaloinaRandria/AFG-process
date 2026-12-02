@@ -15,8 +15,8 @@
         <div th:replace="~{fragment/load_pop_up :: pop_up}"></div>
 
         <div class="d-flex justify-content-between align-items-center mb-4 page-actions gap-2">
-            <h1>
-                <i class="fas fa-book"></i>
+            <h1 class="fw-bold text-gradient-blue mb-0">
+                <i class="fas fa-book me-3 icon-gradient-blue"></i>
                 <span th:text="${form.id == null} ? 'Nouvelle procédure' : 'Modifier la procédure'"></span>
             </h1>
             <a th:href="${form.id == null} ? @{/procedure/list} : @{/procedure/{id}(id=${form.id})}"
@@ -31,43 +31,34 @@
         <form th:action="@{/procedure/save}" th:object="${form}" method="post" enctype="multipart/form-data"
               data-chargement="Enregistrement…">
             <input type="hidden" th:field="*{id}"/>
-            <div class="card">
+            <div class="card shadow-lg border-0">
                 <div class="card-body">
                     <div class="row g-4">
                         <!-- Colonne gauche : identification, document, seuil -->
                         <div class="col-xl-7">
+                            <h6 class="form-section-title">
+                                <i class="fas fa-file-alt me-2 icon-gradient-blue"></i> Identification et document
+                            </h6>
                             <div class="row g-3">
                                 <div class="col-md-4">
-                                    <label class="form-label" for="reference">Référence *</label>
+                                    <label class="form-label fw-bold required-field" for="reference">Référence</label>
                                     <input type="text" class="form-control" th:field="*{reference}" maxlength="50" required
                                            placeholder="ex. PRO-DSI-004">
                                 </div>
                                 <div class="col-md-8">
-                                    <label class="form-label" for="idDirection">Direction *</label>
+                                    <label class="form-label fw-bold required-field" for="idDirection">Direction</label>
                                     <select class="form-select" th:field="*{idDirection}" required>
                                         <option value="">— Choisir —</option>
                                         <option th:each="d : ${directions}" th:value="${d.id}"
                                                 th:text="${d.nomAffiche} + (${d.actif} ? '' : ' (inactive)')"></option>
                                     </select>
                                 </div>
-                                <div class="col-12">
-                                    <label class="form-label" for="titre">Titre *</label>
+                                <div class="col-md-8">
+                                    <label class="form-label fw-bold required-field" for="titre">Titre</label>
                                     <input type="text" class="form-control" th:field="*{titre}" maxlength="255" required>
                                 </div>
-                                <div class="col-md-8">
-                                    <label class="form-label" for="fichier">
-                                        Document PDF <span th:text="${form.id == null} ? '*' : ''"></span>
-                                    </label>
-                                    <input type="file" class="form-control" id="fichier" name="fichier"
-                                           accept="application/pdf,.pdf" th:required="${form.id == null}">
-                                    <div class="form-text" th:if="${form.fichierNom}">
-                                        Fichier actuel : <b th:text="${form.fichierNom}"></b>
-                                        — choisissez un fichier seulement pour le remplacer.
-                                    </div>
-                                    <div class="form-text">Enregistré sur le serveur dans le dossier de la direction, sous son nom d'origine (50 Mo maximum).</div>
-                                </div>
                                 <div class="col-md-4">
-                                    <label class="form-label" for="seuilReussite">Note minimale pour valider *</label>
+                                    <label class="form-label fw-bold required-field" for="seuilReussite">Note minimale pour valider</label>
                                     <div class="input-group">
                                         <input type="number" class="form-control" th:field="*{seuilReussite}" min="1"
                                                th:max="${nbQuestionsQuiz}" required>
@@ -75,11 +66,64 @@
                                     </div>
                                     <div class="form-text">En dessous : formation requise.</div>
                                 </div>
+
+                                <!-- Document PDF : zone de dépôt (même présentation que les pièces jointes de l'appli achat) -->
+                                <div class="col-12">
+                                    <label class="form-label fw-bold" th:classappend="${form.id == null} ? 'required-field'"
+                                           for="fichier">Document PDF</label>
+
+                                    <div class="file-upload-card border rounded-4 p-4 text-center position-relative" id="zoneFichier">
+                                        <input type="file" class="file-upload-input" id="fichier" name="fichier"
+                                               accept="application/pdf,.pdf" th:required="${form.id == null}">
+                                        <div class="file-upload-content">
+                                            <div class="mb-2">
+                                                <i class="fas fa-paperclip fa-2x text-gradient-blue"></i>
+                                            </div>
+                                            <p class="mb-1 fw-semibold">Glissez-déposez le document ici</p>
+                                            <p class="text-muted mb-2">ou cliquez pour le sélectionner</p>
+                                            <span class="badge bg-light text-dark border">PDF · 50 Mo maximum</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-text text-muted mt-2">
+                                        <i class="fas fa-info-circle me-1"></i>
+                                        Enregistré sur le serveur dans le dossier de la direction, sous son nom d'origine.
+                                        <span th:if="${form.fichierNom}">Choisissez un fichier seulement pour remplacer le document actuel.</span>
+                                    </div>
+
+                                    <!-- Alerte format ou taille invalide -->
+                                    <div id="fichierAlerte" class="alert alert-danger mt-2 d-none" role="alert">
+                                        <i class="fas fa-exclamation-triangle me-1"></i>
+                                        <span id="fichierAlerteMsg"></span>
+                                    </div>
+
+                                    <!-- Fichier choisi, ou document actuel -->
+                                    <ul id="fichierListe" class="list-group list-group-flush mt-3">
+                                        <li class="list-group-item d-flex align-items-center gap-2" th:if="${form.fichierNom}"
+                                            id="fichierActuel">
+                                            <i class="fas fa-file-pdf text-danger"></i>
+                                            <div class="flex-grow-1">
+                                                <div class="fw-semibold">
+                                                    <span th:text="${form.fichierNom}"></span>
+                                                    <span class="badge bg-light text-dark border ms-1">PDF</span>
+                                                </div>
+                                                <small class="text-muted">Document actuel</small>
+                                            </div>
+                                            <a class="btn btn-outline-gradient-blue btn-sm" target="_blank" rel="noopener"
+                                               th:href="@{/procedure/{id}/pdf(id=${form.id})}" title="Aperçu">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
                             </div>
                         </div>
                         <!-- Colonne droite : description et statut -->
                         <div class="col-xl-5 d-flex flex-column">
-                            <label class="form-label" for="description">Description</label>
+                            <h6 class="form-section-title">
+                                <i class="fas fa-align-left me-2 icon-gradient-blue"></i> Description et diffusion
+                            </h6>
+                            <label class="form-label fw-bold" for="description">Description</label>
                             <textarea class="form-control flex-grow-1 mb-3" th:field="*{description}" rows="5" maxlength="2000"
                                       placeholder="Objet de la procédure, public concerné…"></textarea>
                             <div class="form-check form-switch">
@@ -89,7 +133,9 @@
                         </div>
                     </div>
                 </div>
-                <div class="card-footer text-end">
+                <div class="card-footer bg-white border-0 d-flex justify-content-end gap-2 pb-3">
+                    <a th:href="${form.id == null} ? @{/procedure/list} : @{/procedure/{id}(id=${form.id})}"
+                       class="btn btn-outline-secondary">Annuler</a>
                     <button type="submit" class="btn btn-gradient-green px-4">
                         <i class="fas fa-save me-1"></i> Enregistrer
                     </button>
@@ -98,5 +144,73 @@
         </form>
     </section>
 </div>
+<script>
+    // Zone de dépôt du PDF : contrôle du format et de la taille, affichage du fichier choisi (comme l'appli achat)
+    (function () {
+        const input = document.getElementById('fichier');
+        const liste = document.getElementById('fichierListe');
+        const zone = document.getElementById('zoneFichier');
+        const alerte = document.getElementById('fichierAlerte');
+        const alerteMsg = document.getElementById('fichierAlerteMsg');
+        const actuel = document.getElementById('fichierActuel');
+        if (!input || !liste) return;
+
+        const TAILLE_MAX = 50 * 1024 * 1024;
+        let apercu = null;   // adresse temporaire du PDF choisi
+
+        const estPdf = f => f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
+        const taille = o => o >= 1024 * 1024 ? (o / 1024 / 1024).toFixed(1) + ' Mo' : (o / 1024).toFixed(1) + ' Ko';
+
+        function afficherAlerte(msg) { alerteMsg.textContent = msg; alerte.classList.remove('d-none'); }
+        function masquerAlerte() { alerte.classList.add('d-none'); alerteMsg.textContent = ''; }
+
+        function afficher() {
+            liste.querySelectorAll('.fichier-choisi').forEach(li => li.remove());
+            if (apercu) { URL.revokeObjectURL(apercu); apercu = null; }
+            const f = input.files[0];
+            if (actuel) actuel.classList.toggle('d-none', !!f);   // le nouveau fichier remplacera le document actuel
+            if (!f) return;
+
+            apercu = URL.createObjectURL(f);
+            const li = document.createElement('li');
+            li.className = 'list-group-item d-flex align-items-center gap-2 fichier-choisi';
+            li.innerHTML =
+                '<i class="fas fa-file-pdf text-danger"></i>' +
+                '<div class="flex-grow-1"><div class="fw-semibold"><span class="nom"></span>' +
+                ' <span class="badge bg-light text-dark border ms-1">PDF</span></div>' +
+                '<small class="text-muted"></small></div>' +
+                '<div class="d-flex gap-2">' +
+                '<a class="btn btn-outline-gradient-blue btn-sm" target="_blank" rel="noopener" title="Aperçu"><i class="fas fa-eye"></i></a>' +
+                '<button type="button" class="btn btn-outline-danger btn-sm" title="Retirer"><i class="fas fa-trash"></i></button>' +
+                '</div>';
+            li.querySelector('.nom').textContent = f.name;
+            li.querySelector('small').textContent = taille(f.size) + (actuel ? ' — remplacera le document actuel' : '');
+            li.querySelector('a').href = apercu;
+            li.querySelector('button').addEventListener('click', function () {
+                input.value = '';
+                masquerAlerte();
+                afficher();
+            });
+            liste.appendChild(li);
+        }
+
+        input.addEventListener('change', function () {
+            masquerAlerte();
+            const f = input.files[0];
+            if (f && !estPdf(f)) {
+                afficherAlerte('Fichier refusé : « ' + f.name + ' » n\'est pas un PDF.');
+                input.value = '';
+            } else if (f && f.size > TAILLE_MAX) {
+                afficherAlerte('Fichier refusé : « ' + f.name + ' » dépasse 50 Mo (' + taille(f.size) + ').');
+                input.value = '';
+            }
+            afficher();
+        });
+
+        // Survol pendant le glisser-déposer
+        ['dragenter', 'dragover'].forEach(t => input.addEventListener(t, () => zone.classList.add('border-primary')));
+        ['dragleave', 'drop'].forEach(t => input.addEventListener(t, () => zone.classList.remove('border-primary')));
+    })();
+</script>
 </body>
 </html>

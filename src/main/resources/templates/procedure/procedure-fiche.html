@@ -22,7 +22,9 @@
                     <span th:text="${procedure.reference}"></span> ·
                     <span th:text="${procedure.direction.nomAffiche}"></span>
                 </div>
-                <h1 class="mb-0" th:text="${procedure.titre}">Procédure</h1>
+                <h1 class="fw-bold text-gradient-blue mb-0">
+                    <i class="fas fa-book me-3 icon-gradient-blue"></i> <span th:text="${procedure.titre}">Procédure</span>
+                </h1>
             </div>
             <div class="d-flex gap-2">
                 <a th:href="@{/procedure/list}" class="btn btn-outline-secondary">
@@ -36,7 +38,7 @@
         </div>
 
         <!-- Bandeau : évaluation (dernier résultat, quiz) et description -->
-        <div class="card mb-3">
+        <div class="card shadow-lg border-0 mb-3">
             <div class="card-body d-flex flex-wrap align-items-center gap-3 py-3">
                 <div class="d-flex align-items-center gap-3 flex-wrap">
                     <span class="eval-icone d-none d-md-grid">
@@ -91,9 +93,9 @@
         </div>
 
         <!-- Document PDF : toute la largeur, hauteur de l'écran -->
-        <div class="card" id="carteDocument">
+        <div class="card shadow-lg border-0" id="carteDocument">
             <div class="card-header d-flex flex-wrap gap-2 justify-content-between align-items-center">
-                <h6 class="mb-0"><i class="fas fa-file-pdf me-2 text-danger"></i><span th:text="${procedure.fichierNom}">Document</span></h6>
+                <h5 class="mb-0 fw-bold"><i class="fas fa-file-pdf me-2 text-danger"></i><span th:text="${procedure.fichierNom}">Document</span></h5>
                 <div class="d-flex gap-2" th:if="${procedure.hasFichier()}">
                     <button type="button" class="btn btn-sm btn-outline-secondary" id="btnPleinEcran">
                         <i class="fas fa-expand me-1"></i> Plein écran

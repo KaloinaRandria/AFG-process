@@ -17,7 +17,7 @@
         <div th:replace="~{fragment/load_pop_up :: pop_up}"></div>
 
         <div class="d-flex justify-content-between align-items-center mb-4 page-actions gap-2">
-            <h1><i class="fas fa-book"></i> Procédures</h1>
+            <h1 class="fw-bold text-gradient-blue mb-0"><i class="fas fa-book me-3 icon-gradient-blue"></i> Procédures</h1>
             <a sec:authorize="hasRole('ADMIN')" th:href="@{/procedure/add}" class="btn btn-gradient-blue">
                 <i class="fas fa-plus me-1"></i> Nouvelle procédure
             </a>
@@ -33,21 +33,24 @@
         <form th:replace="~{fragment/liste :: filtres(~{::champs}, ${filtre.actif}, '')}">
             <th:block th:ref="champs">
                 <div class="col-md-4 col-xl-3">
-                    <label class="form-label" for="q">Recherche</label>
-                    <input type="search" class="form-control form-control-sm" id="q" name="q" th:value="${filtre.q}"
+                    <label class="form-label mb-1" for="q">Recherche</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-search"></i></span>
+                        <input type="search" class="form-control" id="q" name="q" th:value="${filtre.q}"
                            placeholder="Référence, titre, description…">
+                    </div>
                 </div>
                 <div class="col-md-4 col-xl-3">
-                    <label class="form-label" for="direction">Direction</label>
-                    <select class="form-select form-select-sm" id="direction" name="direction">
+                    <label class="form-label mb-1" for="direction">Direction</label>
+                    <select class="form-select" id="direction" name="direction">
                         <option value="">Toutes</option>
                         <option th:each="d : ${directions}" th:value="${d.id}" th:text="${d.nomAffiche}"
                                 th:selected="${filtre.direction == d.id}"></option>
                     </select>
                 </div>
                 <div class="col-md-4 col-xl-2">
-                    <label class="form-label" for="resultat">Mon résultat</label>
-                    <select class="form-select form-select-sm" id="resultat" name="resultat">
+                    <label class="form-label mb-1" for="resultat">Mon résultat</label>
+                    <select class="form-select" id="resultat" name="resultat">
                         <option value="">Tous</option>
                         <option value="ACQUIS" th:selected="${filtre.resultat == 'ACQUIS'}">Acquis</option>
                         <option value="FORMATION_REQUISE" th:selected="${filtre.resultat == 'FORMATION_REQUISE'}">Formation requise</option>
@@ -56,8 +59,8 @@
                     </select>
                 </div>
                 <div class="col-md-4 col-xl-2" sec:authorize="hasRole('ADMIN')">
-                    <label class="form-label" for="statut">Statut</label>
-                    <select class="form-select form-select-sm" id="statut" name="statut">
+                    <label class="form-label mb-1" for="statut">Statut</label>
+                    <select class="form-select" id="statut" name="statut">
                         <option value="">Toutes</option>
                         <option value="ACTIVES" th:selected="${filtre.statut == 'ACTIVES'}">Actives</option>
                         <option value="INACTIVES" th:selected="${filtre.statut == 'INACTIVES'}">Inactives</option>
@@ -66,18 +69,18 @@
             </th:block>
         </form>
 
-        <div class="card">
-            <div class="card-body p-0">
+        <div class="card shadow-lg border-0">
+            <div class="card-body">
                 <div th:if="${page.empty}" class="text-center text-muted py-5"
                      th:text="${filtre.actif} ? 'Aucune procédure ne correspond aux filtres.' : 'Aucune procédure disponible pour le moment.'"></div>
                 <div class="table-responsive" th:unless="${page.empty}">
-                    <table class="table table-hover align-middle mb-0">
+                    <table class="table table-striped table-hover table-bordered align-middle dt-head-gradient mb-0">
                         <thead>
                         <tr>
-                            <th th:replace="~{fragment/liste :: tri('Procédure', 'reference')}"></th>
-                            <th th:replace="~{fragment/liste :: tri('Direction', 'direction.code')}"></th>
-                            <th sec:authorize="hasRole('ADMIN')">Questions</th>
-                            <th>Mon résultat</th>
+                            <th th:replace="~{fragment/liste :: triIcone('Procédure', 'reference', 'fa-book')}"></th>
+                            <th th:replace="~{fragment/liste :: triIcone('Direction', 'direction.code', 'fa-building')}"></th>
+                            <th sec:authorize="hasRole('ADMIN')"><i class="fas fa-question-circle me-2 icon-gradient-light-blue"></i>Questions</th>
+                            <th><i class="fas fa-poll me-2 icon-gradient-light-blue"></i>Mon résultat</th>
                             <th class="text-end">Actions</th>
                         </tr>
                         </thead>

@@ -18,7 +18,7 @@
             <div class="pr-ref">
                 <span th:text="${quiz.procedureReference}"></span> · <span th:text="${quiz.direction}"></span>
             </div>
-            <h1 class="mb-1"><i class="fas fa-clipboard-check"></i> <span th:text="${quiz.procedureTitre}"></span></h1>
+            <h1 class="fw-bold text-gradient-blue mb-1"><i class="fas fa-clipboard-check me-3 icon-gradient-blue"></i> <span th:text="${quiz.procedureTitre}"></span></h1>
             <div class="text-muted">
                 <span th:text="${#lists.size(quiz.questions)}"></span> questions, une seule bonne réponse par question.
                 Note minimale pour valider : <b th:text="|${quiz.seuil}/${#lists.size(quiz.questions)}|"></b>.
@@ -39,7 +39,7 @@
                 </button>
             </div>
 
-            <div class="card quiz-question mb-3" th:each="q : ${quiz.questions}">
+            <div class="card shadow-lg border-0 quiz-question mb-3" th:each="q : ${quiz.questions}">
                 <div class="card-body">
                     <div class="quiz-numero">Question <span th:text="${q.numero}"></span> / <span th:text="${#lists.size(quiz.questions)}"></span></div>
                     <div class="quiz-enonce" th:text="${q.enonce}"></div>
