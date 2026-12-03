@@ -15,7 +15,7 @@
         <div th:replace="~{fragment/load_pop_up :: pop_up}"></div>
 
         <div class="d-flex justify-content-between align-items-center mb-4 page-actions gap-2">
-            <h1><i class="fas fa-user-graduate"></i> Suivi des évaluations</h1>
+            <h1 class="fw-bold text-gradient-blue mb-0"><i class="fas fa-user-graduate me-3 icon-gradient-blue"></i> Suivi des évaluations</h1>
             <a th:href="${liste.memesFiltres('/export')}" class="btn btn-outline-secondary">
                 <i class="fas fa-file-excel me-1 text-success"></i> Exporter (Excel)
             </a>
@@ -62,60 +62,63 @@
         <form th:replace="~{fragment/liste :: filtres(~{::champs}, ${filtre.actif}, 'vue')}">
             <th:block th:ref="champs">
                 <div class="col-md-4 col-xl-2">
-                    <label class="form-label" for="collaborateur">Collaborateur</label>
-                    <input type="search" class="form-control form-control-sm" id="collaborateur" name="collaborateur"
+                    <label class="form-label mb-1" for="collaborateur">Collaborateur</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-search"></i></span>
+                        <input type="search" class="form-control" id="collaborateur" name="collaborateur"
                            th:value="${filtre.collaborateur}" placeholder="Nom, prénom ou mail…">
+                    </div>
                 </div>
                 <div class="col-md-4 col-xl-2">
-                    <label class="form-label" for="directionCollaborateur">Direction du collaborateur</label>
-                    <select class="form-select form-select-sm" id="directionCollaborateur" name="directionCollaborateur">
+                    <label class="form-label mb-1" for="directionCollaborateur">Direction du collaborateur</label>
+                    <select class="form-select" id="directionCollaborateur" name="directionCollaborateur">
                         <option value="">Toutes</option>
                         <option th:each="d : ${directions}" th:value="${d.id}" th:text="${d.code}"
                                 th:selected="${filtre.directionCollaborateur == d.id}"></option>
                     </select>
                 </div>
                 <div class="col-md-4 col-xl-2">
-                    <label class="form-label" for="procedure">Procédure</label>
-                    <select class="form-select form-select-sm" id="procedure" name="procedure">
+                    <label class="form-label mb-1" for="procedure">Procédure</label>
+                    <select class="form-select" id="procedure" name="procedure">
                         <option value="">Toutes</option>
                         <option th:each="p : ${procedures}" th:value="${p.id}" th:text="|${p.reference} – ${p.titre}|"
                                 th:selected="${filtre.procedure == p.id}"></option>
                     </select>
                 </div>
                 <div class="col-md-4 col-xl-2">
-                    <label class="form-label" for="resultat">Résultat</label>
-                    <select class="form-select form-select-sm" id="resultat" name="resultat">
+                    <label class="form-label mb-1" for="resultat">Résultat</label>
+                    <select class="form-select" id="resultat" name="resultat">
                         <option value="">Tous</option>
                         <option th:each="r : ${resultats}" th:value="${r}" th:text="${r.libelle}"
                                 th:selected="${filtre.resultat == r}"></option>
                     </select>
                 </div>
                 <div class="col-6 col-md-2 col-xl-auto">
-                    <label class="form-label" for="du">Du</label>
-                    <input type="date" class="form-control form-control-sm" id="du" name="du" th:value="${filtre.du}">
+                    <label class="form-label mb-1" for="du">Du</label>
+                    <input type="date" class="form-control" id="du" name="du" th:value="${filtre.du}">
                 </div>
                 <div class="col-6 col-md-2 col-xl-auto">
-                    <label class="form-label" for="au">Au</label>
-                    <input type="date" class="form-control form-control-sm" id="au" name="au" th:value="${filtre.au}">
+                    <label class="form-label mb-1" for="au">Au</label>
+                    <input type="date" class="form-control" id="au" name="au" th:value="${filtre.au}">
                 </div>
             </th:block>
         </form>
 
-        <div class="card">
-            <div class="card-body p-0">
+        <div class="card shadow-lg border-0">
+            <div class="card-body">
                 <div th:if="${page.empty}" class="text-center text-muted py-5"
                      th:text="${filtre.actif} ? 'Aucun résultat ne correspond aux filtres.' : 'Aucun quiz passé pour le moment.'"></div>
                 <div class="table-responsive" th:unless="${page.empty}">
-                    <table class="table table-hover align-middle mb-0">
+                    <table class="table table-striped table-hover table-bordered align-middle dt-head-gradient mb-0">
                         <thead>
                         <tr>
-                            <th th:replace="~{fragment/liste :: tri('Collaborateur', 'utilisateur.nom')}"></th>
-                            <th th:replace="~{fragment/liste :: tri('Direction', 'procedure.direction.code')}"></th>
-                            <th th:replace="~{fragment/liste :: tri('Procédure', 'procedure.reference')}"></th>
-                            <th th:replace="~{fragment/liste :: tri('Note', 'note')}"></th>
-                            <th th:replace="~{fragment/liste :: tri('Résultat', 'resultat')}"></th>
-                            <th th:unless="${filtre.historique}">Tentatives</th>
-                            <th th:replace="~{fragment/liste :: tri('Date', 'dateFin')}"></th>
+                            <th th:replace="~{fragment/liste :: triIcone('Collaborateur', 'utilisateur.nom', 'fa-user')}"></th>
+                            <th th:replace="~{fragment/liste :: triIcone('Direction', 'procedure.direction.code', 'fa-building')}"></th>
+                            <th th:replace="~{fragment/liste :: triIcone('Procédure', 'procedure.reference', 'fa-book')}"></th>
+                            <th th:replace="~{fragment/liste :: triIcone('Note', 'note', 'fa-star-half-alt')}"></th>
+                            <th th:replace="~{fragment/liste :: triIcone('Résultat', 'resultat', 'fa-poll')}"></th>
+                            <th th:unless="${filtre.historique}"><i class="fas fa-redo me-2 icon-gradient-light-blue"></i>Tentatives</th>
+                            <th th:replace="~{fragment/liste :: triIcone('Date', 'dateFin', 'fa-calendar-alt')}"></th>
                             <th class="text-end">Détail</th>
                         </tr>
                         </thead>

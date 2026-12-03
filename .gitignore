@@ -37,3 +37,6 @@ src/main/resources/application-secret.properties
 
 ### Fichiers déposés (PDF des procédures, stockés sur le serveur) ###
 /pieces/
+
+### Graphe de connaissances graphify (généré localement) ###
+/graphify-out/

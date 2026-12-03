@@ -18,7 +18,6 @@ public interface DemandeUtilisateurRepository extends JpaRepository<DemandeUtili
 
     long countByStatut(StatutDemande statut);
 
-    boolean existsByStatutAndMailIgnoreCase(StatutDemande statut, String mail);
 
     boolean existsByStatutAndUtilisateurId(StatutDemande statut, int idUtilisateur);
 }

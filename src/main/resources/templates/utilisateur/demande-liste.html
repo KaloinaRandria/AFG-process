@@ -5,7 +5,7 @@
 <head>
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title>Demandes d'utilisateurs</title>
+    <title>Demandes de rôles</title>
     <th:block th:insert="~{fragment/load_css :: load_css}"></th:block>
     <th:block th:insert="~{fragment/font :: font}"></th:block>
     <th:block th:insert="~{fragment/load_script :: load_script}"></th:block>
@@ -17,23 +17,20 @@
         <div th:replace="~{fragment/load_pop_up :: pop_up}"></div>
 
         <div class="d-flex justify-content-between align-items-center mb-4 page-actions gap-2">
-            <h1><i class="fas fa-user-check"></i> Demandes d'utilisateurs</h1>
-            <a sec:authorize="hasRole('MAKER')" th:href="@{/user/add}" class="btn btn-gradient-blue">
-                <i class="fas fa-user-plus me-1"></i> Demande de création
-            </a>
+            <h1 class="fw-bold text-gradient-blue mb-0"><i class="fas fa-user-check me-3 icon-gradient-blue"></i> Demandes de rôles</h1>
         </div>
 
         <!-- En attente -->
-        <div class="card mb-4">
-            <div class="card-header">
-                <h6 class="mb-0">En attente de validation (<span th:text="${#lists.size(enAttente)}"></span>)</h6>
+        <div class="card shadow-lg border-0 mb-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0 fw-bold"><i class="fas fa-hourglass-half text-warning me-2"></i> En attente de validation <span class="badge bg-warning text-dark ms-1" th:text="${#lists.size(enAttente)}">0</span></h5>
             </div>
             <div class="card-body">
                 <div th:if="${#lists.isEmpty(enAttente)}" class="text-muted text-center py-3">Aucune demande en attente.</div>
                 <div class="table-responsive" th:unless="${#lists.isEmpty(enAttente)}">
-                    <table class="table table-hover align-middle mb-0">
+                    <table class="table table-striped table-hover table-bordered align-middle dt-head-gradient mb-0">
                         <thead>
-                        <tr><th>N°</th><th>Type</th><th>Utilisateur</th><th>Rôles demandés</th><th>Saisie par</th><th>Le</th><th></th></tr>
+                        <tr><th>N°</th><th><i class="fas fa-tag me-2 icon-gradient-light-blue"></i>Type</th><th><i class="fas fa-user me-2 icon-gradient-light-blue"></i>Utilisateur</th><th><i class="fas fa-user-shield me-2 icon-gradient-light-blue"></i>Rôles demandés</th><th><i class="fas fa-user-edit me-2 icon-gradient-light-blue"></i>Saisie par</th><th><i class="fas fa-calendar-alt me-2 icon-gradient-light-blue"></i>Le</th><th></th></tr>
                         </thead>
                         <tbody>
                         <tr th:each="d : ${enAttente}">
@@ -44,7 +41,7 @@
                                 <div class="small text-muted" th:text="${d.mail}"></div>
                             </td>
                             <td>
-                                <span th:each="r : ${d.roles}" class="st-badge st-neutre me-1" th:text="${r}"></span>
+                                <span th:each="r : ${d.roles}" class="badge bg-gradient-blue me-1" th:text="${r}"></span>
                                 <span th:if="${d.roles.isEmpty()}" class="text-muted small">Collaborateur</span>
                             </td>
                             <td th:text="${d.maker.nomComplet}"></td>
@@ -63,24 +60,27 @@
         </div>
 
         <!-- Historique : filtres multicritères et pagination côté serveur -->
-        <h6 class="ui-section-title mt-2 mb-2"><span>Historique</span></h6>
+        <h5 class="fw-bold mt-2 mb-3"><i class="fas fa-history me-2 icon-gradient-blue"></i> Historique des demandes</h5>
         <form th:replace="~{fragment/liste :: filtres(~{::champs}, ${filtre.actif}, '')}">
             <th:block th:ref="champs">
                 <div class="col-md-4 col-xl-4">
-                    <label class="form-label" for="q">Utilisateur</label>
-                    <input type="search" class="form-control form-control-sm" id="q" name="q" th:value="${filtre.q}"
+                    <label class="form-label mb-1" for="q">Utilisateur</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-search"></i></span>
+                        <input type="search" class="form-control" id="q" name="q" th:value="${filtre.q}"
                            placeholder="Mail, nom ou prénom…">
+                    </div>
                 </div>
                 <div class="col-md-4 col-xl-2">
-                    <label class="form-label" for="type">Type</label>
-                    <select class="form-select form-select-sm" id="type" name="type">
+                    <label class="form-label mb-1" for="type">Type</label>
+                    <select class="form-select" id="type" name="type">
                         <option value="">Tous</option>
                         <option th:each="t : ${types}" th:value="${t}" th:text="${t.libelle}" th:selected="${filtre.type == t}"></option>
                     </select>
                 </div>
                 <div class="col-md-4 col-xl-2">
-                    <label class="form-label" for="statut">Statut</label>
-                    <select class="form-select form-select-sm" id="statut" name="statut">
+                    <label class="form-label mb-1" for="statut">Statut</label>
+                    <select class="form-select" id="statut" name="statut">
                         <option value="">Tous</option>
                         <option th:each="s : ${statuts}" th:value="${s}" th:text="${s.libelle}" th:selected="${filtre.statut == s}"></option>
                     </select>
@@ -88,21 +88,21 @@
             </th:block>
         </form>
 
-        <div class="card">
-            <div class="card-body p-0">
+        <div class="card shadow-lg border-0">
+            <div class="card-body">
                 <div th:if="${page.empty}" class="text-muted text-center py-5"
                      th:text="${filtre.actif} ? 'Aucune demande ne correspond aux filtres.' : 'Aucune demande traitée.'"></div>
                 <div class="table-responsive" th:unless="${page.empty}">
-                    <table class="table table-hover align-middle mb-0">
+                    <table class="table table-striped table-hover table-bordered align-middle dt-head-gradient mb-0">
                         <thead>
                         <tr>
-                            <th th:replace="~{fragment/liste :: tri('N°', 'id')}"></th>
-                            <th th:replace="~{fragment/liste :: tri('Type', 'type')}"></th>
-                            <th th:replace="~{fragment/liste :: tri('Utilisateur', 'mail')}"></th>
+                            <th th:replace="~{fragment/liste :: triIcone('N°', 'id', 'fa-hashtag')}"></th>
+                            <th th:replace="~{fragment/liste :: triIcone('Type', 'type', 'fa-tag')}"></th>
+                            <th th:replace="~{fragment/liste :: triIcone('Utilisateur', 'mail', 'fa-user')}"></th>
                             <th th:replace="~{fragment/liste :: tri('Statut', 'statut')}"></th>
-                            <th>Maker</th>
-                            <th>Checker</th>
-                            <th th:replace="~{fragment/liste :: tri('Traitée le', 'dateTraitement')}"></th>
+                            <th><i class="fas fa-user-edit me-2 icon-gradient-light-blue"></i>Maker</th>
+                            <th><i class="fas fa-user-check me-2 icon-gradient-light-blue"></i>Checker</th>
+                            <th th:replace="~{fragment/liste :: triIcone('Traitée le', 'dateTraitement', 'fa-calendar-alt')}"></th>
                             <th></th>
                         </tr>
                         </thead>

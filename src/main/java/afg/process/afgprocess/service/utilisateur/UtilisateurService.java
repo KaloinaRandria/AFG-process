@@ -41,26 +41,18 @@ public class UtilisateurService {
     }
 
     /**
-     * Applique une demande validée : crée le compte ou le met à jour avec les valeurs proposées.
+     * Applique une demande validée : remplace les rôles de cette appli du collaborateur par ceux
+     * de la demande. Seule la table process.utilisateur_role est modifiée : l'identité du
+     * collaborateur appartient au référentiel (application RH, afg-rh).
      * Appelé uniquement par le circuit de validation (DemandeUtilisateurService).
      */
     @Transactional
-    public Utilisateur appliquer(DemandeUtilisateur demande) {
-        Utilisateur u = demande.getUtilisateur() != null ? get(demande.getUtilisateur().getId()) : new Utilisateur();
-        utilisateurRepository.findByMailIgnoreCase(demande.getMail())
-                .filter(autre -> autre.getId() != u.getId())
-                .ifPresent(autre -> {
-                    throw new MetierException("Un utilisateur existe déjà avec l'adresse " + demande.getMail() + ".");
-                });
-        u.setMail(demande.getMail());
-        u.setNom(demande.getNom());
-        u.setPrenom(demande.getPrenom());
-        u.setDirection(demande.getDirection());
-        u.setActif(demande.isActif());
+    public Utilisateur appliquerRoles(DemandeUtilisateur demande) {
+        Utilisateur u = get(demande.getUtilisateur().getId());
         u.getRoles().clear();
         for (String code : demande.getRoles()) {
             u.getRoles().add(roleRepository.findByRole(code).orElseGet(() -> roleRepository.save(new Role(code))));
         }
-        return utilisateurRepository.save(u);
+        return u;
     }
 }

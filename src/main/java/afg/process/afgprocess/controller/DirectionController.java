@@ -1,15 +1,16 @@
 package afg.process.afgprocess.controller;
 
-import afg.process.afgprocess.service.exception.MetierException;
 import afg.process.afgprocess.service.procedure.DirectionService;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-import org.springframework.web.util.HtmlUtils;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 
-/** Gestion des directions (administrateurs). */
+/**
+ * Consultation des directions (administrateurs). Elles viennent du référentiel commun et se gèrent
+ * dans l'application RH (afg-rh) : cette page est en lecture seule.
+ */
 @Controller
 @RequestMapping("/direction")
 @PreAuthorize("hasRole('ADMIN')")
@@ -26,18 +27,5 @@ public class DirectionController {
         model.addAttribute("directions", directionService.toutes());
         model.addAttribute("nbProcedures", directionService.nbProceduresParDirection());
         return "direction/direction-saisie-liste";
-    }
-
-    @PostMapping("/save")
-    public String save(@RequestParam(required = false) Integer id, @RequestParam String code,
-                       @RequestParam String libelle, @RequestParam(defaultValue = "false") boolean actif,
-                       RedirectAttributes ra) {
-        try {
-            var d = directionService.enregistrer(id, code, libelle, actif);
-            ra.addFlashAttribute("ok", "Direction <b>" + HtmlUtils.htmlEscape(d.getCode()) + "</b> enregistrée.");
-        } catch (MetierException e) {
-            ra.addFlashAttribute("ko", HtmlUtils.htmlEscape(e.getMessage()));
-        }
-        return "redirect:/direction/list";
     }
 }
