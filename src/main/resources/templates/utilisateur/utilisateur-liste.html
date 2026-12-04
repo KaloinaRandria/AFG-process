@@ -9,11 +9,7 @@
     <th:block th:insert="~{fragment/load_css :: load_css}"></th:block>
     <th:block th:insert="~{fragment/font :: font}"></th:block>
     <th:block th:insert="~{fragment/load_script :: load_script}"></th:block>
-    <style>
-        tr.utilisateur-inactif td { color: var(--bs-secondary-color, #6c757d); }
-        tr.utilisateur-inactif td .fw-semibold { text-decoration: line-through; }
-        .badge-role { font-weight: 500; }
-    </style>
+    <link rel="stylesheet" th:href="@{/css/utilisateur/utilisateur-liste.css}"/>
 </head>
 
 <body>
@@ -102,7 +98,7 @@
                             <th th:replace="~{fragment/liste :: triIcone('Direction / poste', 'direction.code', 'fa-building')}"></th>
                             <th><i class="fas fa-user-shield me-2 icon-gradient-light-blue"></i>Rôles</th>
                             <th th:replace="~{fragment/liste :: tri('Statut', 'actif')}"></th>
-                            <th class="text-center" style="width: 1%;">Actions</th>
+                            <th class="text-center largeur-1">Actions</th>
                         </tr>
                         </thead>
                         <tbody>

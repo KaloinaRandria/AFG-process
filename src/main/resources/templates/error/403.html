@@ -1,21 +1,63 @@
 <!DOCTYPE html>
-<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<html lang="fr"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
-    <meta charset="UTF-8"/>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title>Accès refusé</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AFG Process - Accès refusé</title>
     <th:block th:insert="~{fragment/load_css :: load_css}"></th:block>
     <th:block th:insert="~{fragment/font :: font}"></th:block>
-    <th:block th:insert="~{fragment/load_script :: load_script}"></th:block>
+    <!-- Même mise en page que la connexion : panneau du bâtiment à gauche, message à droite -->
+    <link rel="stylesheet" th:href="@{/css/login.css}"/>
+    <link rel="stylesheet" th:href="@{/css/error/erreur.css}"/>
 </head>
 <body>
-<div th:replace="~{fragment/sidebar :: sidebar}"></div>
-<div class="main-content">
-    <section class="text-center py-5">
-        <h1><i class="fas fa-ban text-danger"></i> Accès refusé</h1>
-        <p class="text-muted">Vous n'avez pas les droits nécessaires pour accéder à cette page.</p>
-        <a class="btn btn-primary" th:href="@{/}">Retour à l'accueil</a>
+<main class="login">
+
+    <!-- Moitié gauche : bâtiment AFG sur le bleu de la charte -->
+    <section class="login-visuel" aria-hidden="true">
+        <img th:src="@{/img/afg_affichage_login.png}" alt="">
+        <div class="legende">AFG Bank Madagascar · Atlantic Group</div>
     </section>
-</div>
+
+    <!-- Moitié droite : le message et les moyens de repartir -->
+    <section class="login-formulaire">
+        <div class="login-carte">
+            <img class="login-logo" th:src="@{/img/logo_afg.png}" alt="AFG Bank">
+
+            <p class="erreur-code">Erreur 403</p>
+            <h1 class="login-titre">Accès refusé</h1>
+            <p class="erreur-texte">
+                Votre compte n’a pas l’habilitation nécessaire pour ouvrir cette page.
+                Si elle fait partie de votre travail, demandez l’accès à un administrateur de l’application.
+            </p>
+
+            <!-- Compte connecté : on voit tout de suite si l'on s'est trompé de compte -->
+            <div class="erreur-info" sec:authorize="isAuthenticated()">
+                <span class="erreur-info-pastille" aria-hidden="true"></span>
+                <div class="erreur-info-texte">
+                    <span class="erreur-info-libelle">Connecté en tant que</span>
+                    <span class="erreur-info-nom"
+                          th:text="${#authentication.principal.nomComplet}">Prénom Nom</span>
+                </div>
+                <!-- Déconnexion en POST (exigé par la protection CSRF) -->
+                <form th:action="@{/logout}" method="post" class="m-0">
+                    <button type="submit" class="erreur-lien">Changer de compte</button>
+                </form>
+            </div>
+
+            <div class="erreur-actions">
+                <a th:href="@{/}" class="btn btn-connexion erreur-bouton">
+                    <i class="fas fa-home" aria-hidden="true"></i>Retour à l’accueil
+                </a>
+                <button type="button" class="btn erreur-bouton erreur-bouton-secondaire" onclick="history.back()">
+                    <i class="fas fa-arrow-left" aria-hidden="true"></i>Page précédente
+                </button>
+            </div>
+        </div>
+    </section>
+
+</main>
 </body>
 </html>

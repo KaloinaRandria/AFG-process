@@ -9,10 +9,7 @@
     <th:block th:insert="~{fragment/load_css :: load_css}"></th:block>
     <th:block th:insert="~{fragment/font :: font}"></th:block>
     <th:block th:insert="~{fragment/load_script :: load_script}"></th:block>
-    <style>
-        .diff-change { background: #fff4e0; }
-        .diff-change td:last-child { font-weight: 600; }
-    </style>
+    <link rel="stylesheet" th:href="@{/css/utilisateur/demande-fiche.css}"/>
 </head>
 <body>
 <div th:replace="~{fragment/sidebar :: sidebar}"></div>
@@ -41,7 +38,7 @@
                         <table class="table table-bordered align-middle mb-0">
                             <thead class="table-light">
                             <tr>
-                                <th style="width: 22%"></th>
+                                <th class="largeur-22"></th>
                                 <th th:if="${a != null}">Actuel</th>
                                 <th>Demandé</th>
                             </tr>
@@ -98,7 +95,7 @@
                             le <span th:text="${#temporals.format(d.dateTraitement, 'dd/MM/yyyy à HH:mm')}"></span>
                             <div class="mt-2" th:if="${d.commentaire}">
                                 <span class="text-muted" th:text="${d.statut.name() == 'REJETEE'} ? 'Motif du rejet :' : 'Commentaire :'"></span>
-                                <div style="white-space: pre-line" th:text="${d.commentaire}"></div>
+                                <div class="texte-pre-line" th:text="${d.commentaire}"></div>
                             </div>
                         </div>
                     </div>

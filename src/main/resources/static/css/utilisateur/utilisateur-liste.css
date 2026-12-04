@@ -1,0 +1,3 @@
+tr.utilisateur-inactif td { color: var(--bs-secondary-color, #6c757d); }
+tr.utilisateur-inactif td .fw-semibold { text-decoration: line-through; }
+.badge-role { font-weight: 500; }

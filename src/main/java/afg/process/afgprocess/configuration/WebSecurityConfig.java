@@ -32,6 +32,8 @@ public class WebSecurityConfig {
                         .requestMatchers(
                                 "/login", "/login-error",
                                 "/error", "/error/**",
+                                // Page de maintenance : visible sans être connecté
+                                "/maintenance",
                                 "/webjars/**", "/img/**", "/css/**", "/js/**", "/fonts/**", "/assets/**"
                         ).permitAll()
                         .anyRequest().authenticated()

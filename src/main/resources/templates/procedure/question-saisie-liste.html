@@ -7,6 +7,7 @@
     <th:block th:insert="~{fragment/load_css :: load_css}"></th:block>
     <th:block th:insert="~{fragment/font :: font}"></th:block>
     <th:block th:insert="~{fragment/load_script :: load_script}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/procedure/question-saisie-liste.css}"/>
 </head>
 <body>
 <div th:replace="~{fragment/sidebar :: sidebar}"></div>
@@ -44,7 +45,7 @@
                 <form th:action="@{/procedure/{id}/questions/save(id=${procedure.id})}" th:object="${form}" method="post"
                       data-chargement="Enregistrement…">
                     <input type="hidden" th:field="*{id}"/>
-                    <div class="card shadow-lg border-0" style="position: sticky; top: 1rem">
+                    <div class="card shadow-lg border-0 position-sticky carte-collante">
                         <div class="card-header bg-white py-3">
                             <h5 class="mb-0 fw-bold"><i class="fas fa-pen me-2 icon-gradient-blue"></i> <span th:text="${form.id == null} ? 'Nouvelle question' : 'Modifier la question'"></span></h5>
                         </div>
@@ -93,9 +94,9 @@
                             Aucune question pour le moment.
                         </div>
                         <div th:each="q, it : ${questions}" class="rep-ligne" th:classappend="${q.actif} ? '' : 'q-inactive'">
-                            <div class="fw-bold text-muted" style="min-width: 28px" th:text="${it.count} + '.'"></div>
+                            <div class="fw-bold text-muted question-numero" th:text="${it.count} + '.'"></div>
                             <div class="flex-grow-1">
-                                <div class="fw-bold" style="white-space: pre-line" th:text="${q.enonce}"></div>
+                                <div class="fw-bold texte-pre-line" th:text="${q.enonce}"></div>
                                 <span th:unless="${q.actif}" class="st-badge st-neutre">Désactivée</span>
                                 <ul class="q-choix">
                                     <li th:each="c : ${q.choix}" th:classappend="${c.correct} ? 'correct'">

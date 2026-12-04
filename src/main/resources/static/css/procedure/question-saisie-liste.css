@@ -1,0 +1,4 @@
+/* Formulaire de saisie qui suit le défilement */
+.carte-collante { top: 1rem; }
+/* Numéro de la question : colonne de largeur fixe */
+.question-numero { min-width: 28px; }

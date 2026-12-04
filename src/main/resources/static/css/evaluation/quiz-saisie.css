@@ -1,0 +1,3 @@
+/* Progression du quiz : le JavaScript règle la largeur de la barre à chaque réponse */
+.progress.quiz-progression { height: 6px; width: 220px; }
+.quiz-progression-barre { width: 0; background: var(--ui-brand-2); }

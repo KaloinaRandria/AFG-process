@@ -7,6 +7,7 @@
     <th:block th:insert="~{fragment/load_css :: load_css}"></th:block>
     <th:block th:insert="~{fragment/font :: font}"></th:block>
     <th:block th:insert="~{fragment/load_script :: load_script}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/evaluation/quiz-saisie.css}"/>
 </head>
 <body>
 <div th:replace="~{fragment/sidebar :: sidebar}"></div>
@@ -30,8 +31,8 @@
             <div class="quiz-barre d-flex justify-content-between align-items-center">
                 <div>
                     Réponses : <b id="nbRepondu">0</b> / <span th:text="${#lists.size(quiz.questions)}"></span>
-                    <div class="progress mt-1" style="height: 6px; width: 220px">
-                        <div id="barre" class="progress-bar" style="width: 0; background: var(--ui-brand-2)"></div>
+                    <div class="progress mt-1 quiz-progression">
+                        <div id="barre" class="progress-bar quiz-progression-barre"></div>
                     </div>
                 </div>
                 <button type="submit" class="btn btn-gradient-green px-4">

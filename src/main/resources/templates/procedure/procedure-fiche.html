@@ -9,6 +9,7 @@
     <th:block th:insert="~{fragment/load_css :: load_css}"></th:block>
     <th:block th:insert="~{fragment/font :: font}"></th:block>
     <th:block th:insert="~{fragment/load_script :: load_script}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/procedure/procedure-fiche.css}"/>
 </head>
 <body>
 <div th:replace="~{fragment/sidebar :: sidebar}"></div>
@@ -58,7 +59,7 @@
                             <a th:href="@{/evaluation/{id}/resultat(id=${derniere.id})}">voir le détail</a>
                         </div>
                     </th:block>
-                    <div class="small text-muted" th:if="${derniere == null}" style="max-width: 520px">
+                    <div class="small text-muted texte-limite" th:if="${derniere == null}">
                         Lisez la procédure ci-dessous, puis passez le quiz de <b th:text="${nbQuestionsQuiz}"></b> questions.
                         Note minimale pour valider : <b th:text="|${procedure.seuilReussite}/${nbQuestionsQuiz}|"></b> ;
                         en dessous, la formation sur cette procédure vous sera demandée.
@@ -88,8 +89,7 @@
                     </div>
                 </div>
             </div>
-            <div class="card-footer small text-muted py-2" th:if="${procedure.description}"
-                 style="white-space: pre-line" th:text="${procedure.description}"></div>
+            <div class="card-footer small text-muted py-2 texte-pre-line" th:if="${procedure.description}" th:text="${procedure.description}"></div>
         </div>
 
         <!-- Document PDF : toute la largeur, hauteur de l'écran -->

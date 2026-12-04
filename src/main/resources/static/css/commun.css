@@ -1,0 +1,19 @@
+/* Classes communes, issues des anciens attributs style="..." des templates.
+   Chargé par fragment/load_css, après theme.css.
+   Les largeurs gardent !important, comme les utilitaires Bootstrap,
+   pour primer comme le faisait le style en ligne. */
+
+/* Largeur des colonnes de tableau, en pourcentage */
+.largeur-1 { width: 1% !important; }
+.largeur-22 { width: 22% !important; }
+
+/* Texte saisi par l'utilisateur : garder ses retours à la ligne */
+.texte-pre-line { white-space: pre-line; }
+
+/* Barre latérale et pied de page (fragments sidebar et footer) */
+.sidebar-fond { background-color: #0A1A44; overflow-y: auto; }
+.sidebar-utilisateur-nom {
+    max-width: 200px; display: inline-block;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.pied-de-page { background-color: #f5f5f5; }
