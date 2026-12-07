@@ -32,6 +32,9 @@ public class LoginController {
     public String login(HttpServletRequest request, Model model) {
         if (request.getParameter("logout") != null) {
             model.addAttribute("infoMessage", "Vous êtes déconnecté.");
+        } else if (request.getParameter("expired") != null) {
+            model.addAttribute("infoMessage",
+                    "Votre session a été fermée : votre compte s'est connecté depuis un autre navigateur ou un autre poste.");
         }
         return "login";
     }

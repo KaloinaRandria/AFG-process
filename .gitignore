@@ -39,4 +39,4 @@ src/main/resources/application-secret.properties
 /pieces/
 
 ### Graphe de connaissances graphify (généré localement) ###
-/graphify-out/
+graphify-out/
