@@ -14,6 +14,7 @@ import afg.process.afgprocess.repository.evaluation.EvaluationRepository;
 import afg.process.afgprocess.repository.procedure.QuestionRepository;
 import afg.process.afgprocess.repository.utilisateur.UtilisateurRepository;
 import afg.process.afgprocess.service.exception.MetierException;
+import afg.process.afgprocess.service.formation.BlocageQuizService;
 import afg.process.afgprocess.service.procedure.ProcedureService;
 import afg.process.afgprocess.dto.filtre.EvaluationFiltre;
 import afg.process.afgprocess.repository.specification.EvaluationSpecifications;
@@ -40,18 +41,22 @@ public class EvaluationService {
     private final QuestionRepository questionRepository;
     private final UtilisateurRepository utilisateurRepository;
     private final ProcedureService procedureService;
+    private final BlocageQuizService blocageQuizService;
 
     public EvaluationService(EvaluationRepository evaluationRepository, QuestionRepository questionRepository,
-                             UtilisateurRepository utilisateurRepository, ProcedureService procedureService) {
+                             UtilisateurRepository utilisateurRepository, ProcedureService procedureService,
+                             BlocageQuizService blocageQuizService) {
         this.evaluationRepository = evaluationRepository;
         this.questionRepository = questionRepository;
         this.utilisateurRepository = utilisateurRepository;
         this.procedureService = procedureService;
+        this.blocageQuizService = blocageQuizService;
     }
 
     /**
      * Démarre un quiz sur la procédure : reprend le quiz en cours s'il y en a un
      * (pas de nouveau tirage en rechargeant la page), sinon tire les questions au hasard.
+     * Refusé après trop d'échecs consécutifs : le collaborateur doit d'abord suivre une formation.
      */
     @Transactional
     public Evaluation demarrer(Utilisateur utilisateur, Integer idProcedure) {
@@ -62,6 +67,11 @@ public class EvaluationService {
             return enCours.get();
         }
 
+        if (blocageQuizService.estBloque(utilisateur.getId(), idProcedure)) {
+            throw new MetierException("Vous avez échoué " + blocageQuizService.getEchecsAvantFormation()
+                    + " fois de suite au quiz de cette procédure : vous devez d'abord suivre une formation. "
+                    + "Le quiz sera de nouveau accessible dès que votre présence à la formation aura été enregistrée.");
+        }
         Procedure procedure = procedureService.get(idProcedure);
         if (!procedure.isActif() || !procedure.getDirection().isActif()) {
             throw new MetierException("Cette procédure n'est plus active.");

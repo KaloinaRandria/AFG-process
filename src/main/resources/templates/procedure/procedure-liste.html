@@ -113,6 +113,11 @@
                                         <span th:text="${#temporals.format(e.dateFin, 'dd/MM/yyyy')}"></span>
                                     </div>
                                 </th:block>
+                                <div th:if="${bloquees.contains(p.id)}" class="mt-1">
+                                    <span class="st-badge st-neutre" title="Échecs consécutifs : formation obligatoire avant de repasser le quiz">
+                                        <i class="fas fa-lock"></i> Quiz bloqué
+                                    </span>
+                                </div>
                                 <span th:if="${e == null and enCours.contains(p.id)}" class="st-badge st-encours">
                                     <i class="fas fa-hourglass-half"></i> Quiz en cours
                                 </span>

@@ -30,4 +30,23 @@ public interface EvaluationRepository extends JpaRepository<Evaluation, Integer>
               and e.utilisateur.id in :idsUtilisateurs and e.procedure.id in :idsProcedures
             group by e.utilisateur.id, e.procedure.id""")
     List<Object[]> compterTentatives(Collection<Integer> idsUtilisateurs, Collection<Integer> idsProcedures);
+    // Résultats des quiz terminés, du plus récent au plus ancien, par
+    // [idUtilisateur, idProcedure, dateFin, resultat] : calcul des échecs consécutifs (blocage du quiz).
+
+    String RESULTATS = """
+            select e.utilisateur.id, e.procedure.id, e.dateFin, e.resultat from Evaluation e
+            where e.statut = afg.process.afgprocess.model.evaluation.StatutEvaluation.TERMINEE""";
+    String DU_PLUS_RECENT = " order by e.dateFin desc";
+
+    @Query(RESULTATS + " and e.utilisateur.id = :idUtilisateur" + DU_PLUS_RECENT)
+    List<Object[]> resultatsUtilisateur(int idUtilisateur);
+
+    @Query(RESULTATS + " and e.utilisateur.id = :idUtilisateur and e.procedure.id = :idProcedure" + DU_PLUS_RECENT)
+    List<Object[]> resultatsUtilisateurProcedure(int idUtilisateur, Integer idProcedure);
+
+    @Query(RESULTATS + " and e.procedure.id = :idProcedure" + DU_PLUS_RECENT)
+    List<Object[]> resultatsProcedure(Integer idProcedure);
+
+    @Query(RESULTATS + DU_PLUS_RECENT)
+    List<Object[]> resultats();
 }

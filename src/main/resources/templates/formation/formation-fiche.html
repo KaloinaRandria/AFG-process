@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="fr"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="${formation.intitule}">Formation</title>
+    <th:block th:insert="~{fragment/load_css :: load_css}"></th:block>
+    <th:block th:insert="~{fragment/font :: font}"></th:block>
+    <th:block th:insert="~{fragment/load_script :: load_script}"></th:block>
+</head>
+<body>
+<div th:replace="~{fragment/sidebar :: sidebar}"></div>
+<div class="main-content">
+    <section th:with="f=${formation}, p=${formation.procedure}">
+        <div th:replace="~{fragment/load_pop_up :: pop_up}"></div>
+
+        <div class="d-flex justify-content-between align-items-start mb-4 page-actions gap-2">
+            <div>
+                <div class="pr-ref" th:text="|Formation n°${f.id} · ${p.reference} · ${p.direction.code}|"></div>
+                <h1 class="fw-bold text-gradient-blue mb-1">
+                    <i class="fas fa-chalkboard-teacher me-3 icon-gradient-blue"></i> <span th:text="${f.intitule}"></span>
+                </h1>
+                <span class="st-badge" th:classappend="${f.statut.badge}" th:text="${f.statut.libelle}"></span>
+            </div>
+            <div class="d-flex gap-2">
+                <a sec:authorize="hasRole('ADMIN')" th:href="@{/formation/list}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-1"></i> Formations
+                </a>
+                <a sec:authorize="!hasRole('ADMIN')" th:href="@{/formation/mes-formations}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-1"></i> Mes formations
+                </a>
+                <a sec:authorize="hasRole('ADMIN')" th:if="${f.planifiee}" th:href="@{/formation/{id}/edit(id=${f.id})}"
+                   class="btn btn-outline-secondary"><i class="fas fa-pen me-1"></i> Modifier</a>
+            </div>
+        </div>
+
+        <div class="row g-3">
+            <!-- Informations -->
+            <div class="col-lg-5">
+                <div class="card shadow-lg border-0 mb-3">
+                    <div class="card-header bg-white py-3">
+                        <h5 class="mb-0 fw-bold"><i class="fas fa-info-circle me-2 icon-gradient-blue"></i> Informations</h5>
+                    </div>
+                    <div class="card-body">
+                        <dl class="row mb-0 small">
+                            <dt class="col-sm-4 text-muted fw-normal">Procédure</dt>
+                            <dd class="col-sm-8">
+                                <a th:href="@{/procedure/{id}(id=${p.id})}" th:text="|${p.reference} – ${p.titre}|"></a>
+                            </dd>
+                            <dt class="col-sm-4 text-muted fw-normal">Formateur</dt>
+                            <dd class="col-sm-8 fw-bold" th:text="${f.formateur}"></dd>
+                            <dt class="col-sm-4 text-muted fw-normal">Date</dt>
+                            <dd class="col-sm-8">
+                                <b th:text="${#temporals.format(f.dateDebut, 'EEEE dd/MM/yyyy')}"></b><br>
+                                <span th:text="|de ${#temporals.format(f.dateDebut, 'HH:mm')} à ${#temporals.format(f.dateFin, 'HH:mm')}|"
+                                      th:if="${#temporals.format(f.dateDebut, 'yyyyMMdd') == #temporals.format(f.dateFin, 'yyyyMMdd')}"></span>
+                                <span th:unless="${#temporals.format(f.dateDebut, 'yyyyMMdd') == #temporals.format(f.dateFin, 'yyyyMMdd')}"
+                                      th:text="|à ${#temporals.format(f.dateDebut, 'HH:mm')}, jusqu'au ${#temporals.format(f.dateFin, 'dd/MM/yyyy HH:mm')}|"></span>
+                            </dd>
+                            <dt class="col-sm-4 text-muted fw-normal">Modalité</dt>
+                            <dd class="col-sm-8">
+                                <i class="fas me-1" th:classappend="${f.modalite.icone}"></i><span th:text="${f.modalite.libelle}"></span>
+                            </dd>
+                            <dt class="col-sm-4 text-muted fw-normal" th:text="${f.modalite.name() == 'TEAMS'} ? 'Réunion' : 'Lieu'"></dt>
+                            <dd class="col-sm-8">
+                                <a th:if="${f.lienTeams}" th:href="${f.lieu}" target="_blank" rel="noopener noreferrer"
+                                   class="btn btn-sm btn-gradient-blue"><i class="fas fa-video me-1"></i> Rejoindre sur Teams</a>
+                                <span th:unless="${f.lienTeams}" th:text="${f.lieu} ?: 'À préciser'"></span>
+                            </dd>
+                            <dt class="col-sm-4 text-muted fw-normal">Responsable</dt>
+                            <dd class="col-sm-8" th:text="${f.responsable.nomComplet}"></dd>
+                        </dl>
+                    </div>
+                    <div class="card-footer small text-muted py-2 texte-pre-line" th:if="${f.description}" th:text="${f.description}"></div>
+                </div>
+
+                <!-- Clôture effectuée -->
+                <div class="card shadow-lg border-0 mb-3" th:if="${f.terminee}">
+                    <div class="card-header bg-white py-3">
+                        <h5 class="mb-0 fw-bold"><i class="fas fa-clipboard-list me-2 icon-gradient-blue"></i> Présence</h5>
+                    </div>
+                    <div class="card-body small">
+                        Saisie par <b th:text="${f.cloturePar != null} ? ${f.cloturePar.nomComplet} : '—'"></b>
+                        le <span th:text="${#temporals.format(f.dateCloture, 'dd/MM/yyyy à HH:mm')}"></span> :
+                        <b th:text="${f.nbPresents}"></b> présent(s) sur <span th:text="${#lists.size(f.participants)}"></span>.
+                        <div class="d-flex gap-2 mt-3" sec:authorize="hasRole('ADMIN')" th:if="${f.fichePresenceStockee}">
+                            <a class="btn btn-sm btn-outline-gradient-blue" target="_blank" rel="noopener"
+                               th:href="@{/formation/{id}/fiche-presence(id=${f.id})}">
+                                <i class="fas fa-file-signature me-1"></i> Fiche de présence
+                            </a>
+                            <a class="btn btn-sm btn-outline-secondary"
+                               th:href="@{/formation/{id}/fiche-presence(id=${f.id},telecharger=1)}" title="Télécharger">
+                                <i class="fas fa-download"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="alert alert-secondary small" th:if="${f.statut.name() == 'ANNULEE'}">
+                    <i class="fas fa-ban"></i> <b>Formation annulée</b>
+                    <div class="texte-pre-line mt-1" th:text="${f.motifAnnulation}"></div>
+                </div>
+
+                <!-- Annulation (administrateur) -->
+                <div class="card shadow-lg border-0 mb-3" sec:authorize="hasRole('ADMIN')" th:if="${f.planifiee}">
+                    <div class="card-body">
+                        <form th:action="@{/formation/{id}/annuler(id=${f.id})}" method="post"
+                              data-confirmer="Annuler cette formation ?"
+                              data-confirmer-texte="Les collaborateurs convoqués resteront bloqués jusqu'à une prochaine formation."
+                              data-confirmer-bouton="Annuler la formation" data-confirmer-type="danger"
+                              data-chargement="Annulation…">
+                            <label class="form-label fw-bold small" for="motif">Annuler la formation</label>
+                            <div class="input-group input-group-sm">
+                                <input type="text" class="form-control" id="motif" name="motif" maxlength="1000" required
+                                       placeholder="Motif de l'annulation">
+                                <button type="submit" class="btn btn-outline-danger"><i class="fas fa-ban me-1"></i> Annuler</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Participants et présence -->
+            <div class="col-lg-7">
+                <!-- Collaborateur convoqué -->
+                <div class="card shadow-lg border-0 mb-3" sec:authorize="!hasRole('ADMIN')">
+                    <div class="card-body" th:with="mp=${maParticipation}">
+                        <th:block th:if="${f.planifiee}">
+                            <i class="fas fa-calendar-check me-2 text-success"></i>
+                            Vous êtes convoqué(e) à cette formation. Votre présence, enregistrée par le responsable
+                            après la formation, débloquera le quiz de la procédure.
+                        </th:block>
+                        <th:block th:if="${f.terminee and mp != null and mp.present}">
+                            <i class="fas fa-check-circle me-2 text-success"></i>
+                            Votre présence est enregistrée : vous pouvez de nouveau
+                            <a th:href="@{/procedure/{id}(id=${p.id})}">passer le quiz de la procédure</a>.
+                        </th:block>
+                        <th:block th:if="${f.terminee and mp != null and !mp.present}">
+                            <i class="fas fa-times-circle me-2 text-danger"></i>
+                            Vous avez été noté(e) absent(e) : le quiz reste bloqué jusqu'à votre participation à une prochaine formation.
+                        </th:block>
+                        <th:block th:if="${f.statut.name() == 'ANNULEE'}">
+                            <i class="fas fa-ban me-2 text-muted"></i> Cette formation a été annulée ; une nouvelle date vous sera communiquée.
+                        </th:block>
+                    </div>
+                </div>
+
+                <!-- Administrateur : participants, saisie de la présence -->
+                <div class="card shadow-lg border-0" sec:authorize="hasRole('ADMIN')">
+                    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <h5 class="mb-0 fw-bold"><i class="fas fa-users me-2 icon-gradient-blue"></i>
+                            <span th:text="${f.planifiee} ? 'Participants convoqués' : 'Participants'"></span>
+                            <span class="badge bg-light text-dark border ms-1" th:text="${#lists.size(f.participants)}"></span>
+                        </h5>
+                    </div>
+                    <form th:action="@{/formation/{id}/cloturer(id=${f.id})}" method="post" enctype="multipart/form-data"
+                          th:attr="data-confirmer=${f.planifiee and f.commencee} ? 'Enregistrer la présence ?' : null"
+                          data-confirmer-texte="La formation sera terminée : les présents pourront de nouveau passer le quiz. La saisie ne pourra plus être modifiée."
+                          data-confirmer-bouton="Enregistrer" data-chargement="Enregistrement de la présence…">
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover table-bordered align-middle mb-0">
+                                    <thead class="table-light">
+                                    <tr>
+                                        <th th:if="${f.planifiee and f.commencee}" class="text-center largeur-1">
+                                            <input class="form-check-input" type="checkbox" id="toutPresent" title="Tous présents">
+                                        </th>
+                                        <th>Collaborateur</th>
+                                        <th>Direction</th>
+                                        <th th:unless="${f.planifiee}">Présence</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    <tr th:each="fp : ${f.participants}" th:with="u=${fp.utilisateur}">
+                                        <td th:if="${f.planifiee and f.commencee}" class="text-center">
+                                            <input class="form-check-input present" type="checkbox" name="presents"
+                                                   th:id="|present${u.id}|" th:value="${u.id}">
+                                        </td>
+                                        <td>
+                                            <label class="fw-bold" th:for="|present${u.id}|" th:text="${u.nomComplet}"></label>
+                                            <div class="small text-muted" th:text="${u.mail}"></div>
+                                        </td>
+                                        <td th:text="${u.direction != null} ? ${u.direction.code} : '—'"></td>
+                                        <td th:unless="${f.planifiee}">
+                                            <span th:if="${fp.present == null}" class="st-badge st-neutre">—</span>
+                                            <span th:if="${fp.present == true}" class="st-badge st-acquis"><i class="fas fa-check"></i> Présent</span>
+                                            <span th:if="${fp.present == false}" class="st-badge st-formation"><i class="fas fa-times"></i> Absent</span>
+                                        </td>
+                                    </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div class="alert alert-info small mt-3 mb-0" th:if="${f.planifiee and !f.commencee}">
+                                <i class="fas fa-info-circle"></i>
+                                La présence pourra être saisie à partir du
+                                <b th:text="${#temporals.format(f.dateDebut, 'dd/MM/yyyy à HH:mm')}"></b> :
+                                cochez les présents et joignez la fiche de présence signée.
+                            </div>
+
+                            <th:block th:if="${f.planifiee and f.commencee}">
+                                <h6 class="form-section-title mt-4">
+                                    <i class="fas fa-file-signature me-2 icon-gradient-blue"></i> Fiche de présence
+                                </h6>
+                                <p class="small text-muted mb-2">
+                                    Cochez ci-dessus les collaborateurs présents, puis joignez la fiche de présence signée
+                                    (scan PDF ou photo JPEG / PNG, 50 Mo maximum).
+                                </p>
+                                <input type="file" class="form-control" id="fichePresence" name="fichePresence" required
+                                       accept="application/pdf,.pdf,image/jpeg,.jpg,.jpeg,image/png,.png">
+                            </th:block>
+                        </div>
+                        <div class="card-footer bg-white border-0 d-flex justify-content-between align-items-center pb-3"
+                             th:if="${f.planifiee and f.commencee}">
+                            <span class="small text-muted"><span id="nbPresents">0</span> présent(s) coché(s)</span>
+                            <button type="submit" class="btn btn-gradient-green px-4">
+                                <i class="fas fa-check-double me-1"></i> Enregistrer la présence
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+<script>
+    (function () {
+        const cases = Array.from(document.querySelectorAll('input.present'));
+        const tout = document.getElementById('toutPresent');
+        const nb = document.getElementById('nbPresents');
+        if (!cases.length) return;
+        function compter() {
+            const n = cases.filter(c => c.checked).length;
+            nb.textContent = n;
+            tout.checked = n === cases.length;
+            tout.indeterminate = n > 0 && n < cases.length;
+        }
+        cases.forEach(c => c.addEventListener('change', compter));
+        tout.addEventListener('change', () => { cases.forEach(c => c.checked = tout.checked); compter(); });
+        compter();
+    })();
+</script>
+</body>
+</html>

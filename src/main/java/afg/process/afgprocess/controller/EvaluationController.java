@@ -18,6 +18,7 @@ import afg.process.afgprocess.model.evaluation.ResultatEvaluation;
 import afg.process.afgprocess.model.utilisateur.Utilisateur;
 import afg.process.afgprocess.service.evaluation.EvaluationService;
 import afg.process.afgprocess.service.exception.MetierException;
+import afg.process.afgprocess.service.formation.BlocageQuizService;
 import afg.process.afgprocess.service.procedure.DirectionService;
 import afg.process.afgprocess.service.procedure.ProcedureService;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -42,12 +43,14 @@ public class EvaluationController {
     private final EvaluationService evaluationService;
     private final ProcedureService procedureService;
     private final DirectionService directionService;
+    private final BlocageQuizService blocageQuizService;
 
     public EvaluationController(EvaluationService evaluationService, ProcedureService procedureService,
-                                DirectionService directionService) {
+                                DirectionService directionService, BlocageQuizService blocageQuizService) {
         this.evaluationService = evaluationService;
         this.procedureService = procedureService;
         this.directionService = directionService;
+        this.blocageQuizService = blocageQuizService;
     }
 
     @PostMapping("/demarrer/{idProcedure:\\d+}")
@@ -88,8 +91,12 @@ public class EvaluationController {
 
     @GetMapping("/{id:\\d+}/resultat")
     public String resultat(@PathVariable Integer id, @AuthenticationPrincipal Utilisateur moi, Model model) {
-        model.addAttribute("evaluation", evaluationService.resultat(id, moi));
+        Evaluation e = evaluationService.resultat(id, moi);
+        model.addAttribute("evaluation", e);
         model.addAttribute("moi", moi);
+        // Quiz bloqué (trop d'échecs consécutifs) : formation obligatoire avant de le repasser
+        model.addAttribute("bloque", blocageQuizService.estBloque(e.getUtilisateur().getId(), e.getProcedure().getId()));
+        model.addAttribute("echecsAvantFormation", blocageQuizService.getEchecsAvantFormation());
         return "evaluation/resultat-fiche";
     }
 

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="${form.id == null} ? 'Nouvelle formation' : 'Modifier la formation'">Formation</title>
+    <th:block th:insert="~{fragment/load_css :: load_css}"></th:block>
+    <th:block th:insert="~{fragment/font :: font}"></th:block>
+    <th:block th:insert="~{fragment/load_script :: load_script}"></th:block>
+</head>
+<body>
+<div th:replace="~{fragment/sidebar :: sidebar}"></div>
+<div class="main-content">
+    <section>
+        <div th:replace="~{fragment/load_pop_up :: pop_up}"></div>
+
+        <div class="d-flex justify-content-between align-items-center mb-4 page-actions gap-2">
+            <h1 class="fw-bold text-gradient-blue mb-0">
+                <i class="fas fa-chalkboard-teacher me-3 icon-gradient-blue"></i>
+                <span th:text="${form.id == null} ? 'Nouvelle formation' : 'Modifier la formation'"></span>
+            </h1>
+            <a th:href="${form.id == null} ? @{/formation/list} : @{/formation/{id}(id=${form.id})}"
+               class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-1"></i> Retour</a>
+        </div>
+
+        <form th:action="@{/formation/save}" th:object="${form}" method="post" id="formFormation"
+              data-chargement="Enregistrement…">
+            <input type="hidden" th:field="*{id}"/>
+            <div class="card shadow-lg border-0 mb-3">
+                <div class="card-body">
+                    <div class="row g-4">
+                        <!-- Quoi -->
+                        <div class="col-xl-6">
+                            <h6 class="form-section-title">
+                                <i class="fas fa-book me-2 icon-gradient-blue"></i> Quoi
+                            </h6>
+                            <div class="row g-3">
+                                <div class="col-12">
+                                    <label class="form-label fw-bold required-field" for="idProcedure">Procédure concernée</label>
+                                    <select class="form-select" th:field="*{idProcedure}" required>
+                                        <option value="">— Choisir —</option>
+                                        <option th:each="p : ${procedures}" th:value="${p.id}"
+                                                th:text="|${p.reference} – ${p.titre}| + (${p.actif} ? '' : ' (inactive)')"></option>
+                                    </select>
+                                    <div class="form-text">Changer de procédure recharge la liste des collaborateurs à convoquer.</div>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label fw-bold required-field" for="intitule">Intitulé</label>
+                                    <input type="text" class="form-control" th:field="*{intitule}" maxlength="255" required>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label fw-bold" for="description">Programme / objectifs</label>
+                                    <textarea class="form-control" th:field="*{description}" rows="3" maxlength="2000"
+                                              placeholder="Points abordés, documents à apporter…"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Qui, quand, où -->
+                        <div class="col-xl-6">
+                            <h6 class="form-section-title">
+                                <i class="fas fa-calendar-alt me-2 icon-gradient-blue"></i> Qui, quand, où
+                            </h6>
+                            <div class="row g-3">
+                                <div class="col-12">
+                                    <label class="form-label fw-bold required-field" for="formateur">Formateur</label>
+                                    <input type="text" class="form-control" th:field="*{formateur}" maxlength="255" required
+                                           placeholder="Nom du formateur (interne ou externe)">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold required-field" for="dateDebut">Début</label>
+                                    <input type="datetime-local" class="form-control" id="dateDebut" name="dateDebut" required
+                                           th:value="${form.dateDebut != null} ? ${#temporals.format(form.dateDebut, 'yyyy-MM-dd''T''HH:mm')}">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold required-field" for="dateFin">Fin</label>
+                                    <input type="datetime-local" class="form-control" id="dateFin" name="dateFin" required
+                                           th:value="${form.dateFin != null} ? ${#temporals.format(form.dateFin, 'yyyy-MM-dd''T''HH:mm')}">
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label fw-bold required-field d-block">Modalité</label>
+                                    <div class="form-check form-check-inline" th:each="m : ${modalites}">
+                                        <input class="form-check-input" type="radio" th:field="*{modalite}" th:value="${m}">
+                                        <label class="form-check-label" th:for="${#ids.prev('modalite')}">
+                                            <i class="fas me-1" th:classappend="${m.icone}"></i><span th:text="${m.libelle}"></span>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label fw-bold" for="lieu" id="libelleLieu">Lieu</label>
+                                    <input type="text" class="form-control" th:field="*{lieu}" maxlength="500">
+                                    <div class="form-text" id="aideLieu"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Participants -->
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <h5 class="mb-0 fw-bold"><i class="fas fa-users me-2 icon-gradient-blue"></i> Participants convoqués</h5>
+                    <span class="small text-muted" th:unless="${#lists.isEmpty(candidats)}">
+                        <span id="nbCoches">0</span> sélectionné(s) sur <span th:text="${#lists.size(candidats)}"></span>
+                    </span>
+                </div>
+                <div class="card-body">
+                    <div th:if="${form.idProcedure == null}" class="text-muted text-center py-4">
+                        Choisissez d'abord la procédure : les collaborateurs en échec à son quiz seront proposés.
+                    </div>
+                    <div th:if="${form.idProcedure != null and #lists.isEmpty(candidats)}" class="text-muted text-center py-4">
+                        Aucun collaborateur en échec au quiz de cette procédure.
+                    </div>
+                    <th:block th:unless="${#lists.isEmpty(candidats)}">
+                        <p class="small text-muted mb-2">
+                            Collaborateurs dont le dernier quiz sur la procédure est un échec. Ceux qui ont échoué
+                            <b th:text="${echecsAvantFormation}"></b> fois de suite ont le quiz bloqué : la formation leur est obligatoire.
+                        </p>
+                        <div class="table-responsive">
+                            <table class="table table-hover table-bordered align-middle mb-0">
+                                <thead class="table-light">
+                                <tr>
+                                    <th class="text-center largeur-1">
+                                        <input class="form-check-input" type="checkbox" id="toutCocher" title="Tout cocher / décocher">
+                                    </th>
+                                    <th>Collaborateur</th>
+                                    <th>Direction</th>
+                                    <th>Échecs consécutifs</th>
+                                    <th>Dernier échec</th>
+                                    <th>Situation</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="c : ${candidats}" th:with="u=${c.utilisateur()}">
+                                    <td class="text-center">
+                                        <input class="form-check-input participant" type="checkbox" name="participants"
+                                               th:id="|participant${u.id}|" th:value="${u.id}"
+                                               th:checked="${form.participants.contains(u.id)}">
+                                    </td>
+                                    <td>
+                                        <label class="fw-bold" th:for="|participant${u.id}|" th:text="${u.nomComplet}"></label>
+                                        <div class="small text-muted" th:text="${u.mail}"></div>
+                                    </td>
+                                    <td th:text="${u.direction != null} ? ${u.direction.code} : '—'"></td>
+                                    <td th:text="${c.echecs()}"></td>
+                                    <td th:text="${c.dernierEchec() != null} ? ${#temporals.format(c.dernierEchec(), 'dd/MM/yyyy')} : '—'"></td>
+                                    <td>
+                                        <span th:if="${c.bloque()}" class="st-badge st-formation"><i class="fas fa-lock"></i> Quiz bloqué</span>
+                                        <span th:if="${!c.bloque() and c.echecs() > 0}" class="st-badge st-encours">En échec</span>
+                                        <span th:if="${c.echecs() == 0}" class="st-badge st-neutre">Déjà convoqué</span>
+                                        <div class="small text-muted mt-1" th:if="${c.autreFormation() != null}">
+                                            Convoqué le <a th:href="@{/formation/{id}(id=${c.autreFormation().id})}"
+                                                           th:text="${#temporals.format(c.autreFormation().dateDebut, 'dd/MM/yyyy')}"></a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </th:block>
+                </div>
+                <div class="card-footer bg-white border-0 d-flex justify-content-end gap-2 pb-3">
+                    <a th:href="${form.id == null} ? @{/formation/list} : @{/formation/{id}(id=${form.id})}"
+                       class="btn btn-outline-secondary">Annuler</a>
+                    <button type="submit" class="btn btn-gradient-green px-4">
+                        <i class="fas fa-save me-1"></i> <span th:text="${form.id == null} ? 'Planifier la formation' : 'Enregistrer'"></span>
+                    </button>
+                </div>
+            </div>
+        </form>
+    </section>
+</div>
+<script th:inline="javascript">
+    (function () {
+        const urlAjout = /*[[@{/formation/add}]]*/ '/formation/add';
+        const creation = /*[[${form.id == null}]]*/ true;
+
+        // Changement de procédure (création) : recharge les collaborateurs à convoquer
+        const procedure = document.getElementById('idProcedure');
+        procedure.addEventListener('change', function () {
+            if (creation && procedure.value) {
+                window.location.href = urlAjout + '?procedure=' + encodeURIComponent(procedure.value);
+            }
+        });
+
+        // Libellé du lieu selon la modalité
+        const libelle = document.getElementById('libelleLieu');
+        const aide = document.getElementById('aideLieu');
+        const lieu = document.getElementById('lieu');
+        function majLieu() {
+            const teams = document.querySelector('input[name="modalite"]:checked')?.value === 'TEAMS';
+            libelle.textContent = teams ? 'Lien de la réunion Teams' : 'Lieu (salle)';
+            lieu.placeholder = teams ? 'https://teams.microsoft.com/…' : 'ex. Salle de réunion, 3e étage';
+            aide.textContent = teams ? 'Le lien sera affiché aux participants sur la fiche de la formation.' : '';
+        }
+        document.querySelectorAll('input[name="modalite"]').forEach(r => r.addEventListener('change', majLieu));
+        majLieu();
+
+        // Sélection des participants
+        const cases = Array.from(document.querySelectorAll('input.participant'));
+        const tout = document.getElementById('toutCocher');
+        const nb = document.getElementById('nbCoches');
+        function compter() {
+            const n = cases.filter(c => c.checked).length;
+            if (nb) nb.textContent = n;
+            if (tout) {
+                tout.checked = n > 0 && n === cases.length;
+                tout.indeterminate = n > 0 && n < cases.length;
+            }
+        }
+        cases.forEach(c => c.addEventListener('change', compter));
+        if (tout) tout.addEventListener('change', () => { cases.forEach(c => c.checked = tout.checked); compter(); });
+        compter();
+    })();
+</script>
+</body>
+</html>

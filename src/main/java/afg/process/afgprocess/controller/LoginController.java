@@ -4,6 +4,7 @@ import afg.process.afgprocess.model.evaluation.Evaluation;
 import afg.process.afgprocess.model.procedure.Procedure;
 import afg.process.afgprocess.model.utilisateur.Utilisateur;
 import afg.process.afgprocess.service.evaluation.EvaluationService;
+import afg.process.afgprocess.service.formation.BlocageQuizService;
 import afg.process.afgprocess.service.procedure.ProcedureService;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -22,10 +23,13 @@ public class LoginController {
 
     private final ProcedureService procedureService;
     private final EvaluationService evaluationService;
+    private final BlocageQuizService blocageQuizService;
 
-    public LoginController(ProcedureService procedureService, EvaluationService evaluationService) {
+    public LoginController(ProcedureService procedureService, EvaluationService evaluationService,
+                           BlocageQuizService blocageQuizService) {
         this.procedureService = procedureService;
         this.evaluationService = evaluationService;
+        this.blocageQuizService = blocageQuizService;
     }
 
     @GetMapping("/login")
@@ -67,6 +71,7 @@ public class LoginController {
         model.addAttribute("nbProcedures", actives.size());
         model.addAttribute("nbAcquises", acquises);
         model.addAttribute("aRevoir", aRevoir);
+        model.addAttribute("bloquees", blocageQuizService.proceduresBloquees(moi.getId()));
         model.addAttribute("nbNonEvaluees", actives.size() - acquises - aRevoir.size());
         return "index";
     }

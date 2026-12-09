@@ -11,6 +11,8 @@ import afg.process.afgprocess.model.procedure.Procedure;
 import afg.process.afgprocess.model.utilisateur.Utilisateur;
 import afg.process.afgprocess.service.evaluation.EvaluationService;
 import afg.process.afgprocess.service.exception.MetierException;
+import afg.process.afgprocess.service.formation.BlocageQuizService;
+import afg.process.afgprocess.service.formation.FormationService;
 import afg.process.afgprocess.service.procedure.DirectionService;
 import afg.process.afgprocess.service.procedure.ProcedureService;
 import afg.process.afgprocess.service.stockage.StockageService;
@@ -41,13 +43,18 @@ public class ProcedureController {
     private final DirectionService directionService;
     private final EvaluationService evaluationService;
     private final StockageService stockageService;
+    private final BlocageQuizService blocageQuizService;
+    private final FormationService formationService;
 
     public ProcedureController(ProcedureService procedureService, DirectionService directionService,
-                               EvaluationService evaluationService, StockageService stockageService) {
+                               EvaluationService evaluationService, StockageService stockageService,
+                               BlocageQuizService blocageQuizService, FormationService formationService) {
         this.procedureService = procedureService;
         this.directionService = directionService;
         this.evaluationService = evaluationService;
         this.stockageService = stockageService;
+        this.blocageQuizService = blocageQuizService;
+        this.formationService = formationService;
     }
 
     /** Catalogue des procédures, avec le dernier résultat du collaborateur connecté. */
@@ -64,6 +71,7 @@ public class ProcedureController {
         model.addAttribute("nbQuestionsQuiz", procedureService.getNbQuestionsQuiz());
         model.addAttribute("derniers", evaluationService.derniersResultats(moi));
         model.addAttribute("enCours", evaluationService.proceduresEnCours(moi));
+        model.addAttribute("bloquees", blocageQuizService.proceduresBloquees(moi.getId()));
         return "procedure/procedure-liste";
     }
 
@@ -80,6 +88,10 @@ public class ProcedureController {
         model.addAttribute("enCours", evaluationService.proceduresEnCours(moi).contains(id));
         model.addAttribute("nbQuestionsActives", procedureService.nbQuestionsActives(id));
         model.addAttribute("nbQuestionsQuiz", procedureService.getNbQuestionsQuiz());
+        boolean bloque = blocageQuizService.estBloque(moi.getId(), id);
+        model.addAttribute("bloque", bloque);
+        model.addAttribute("echecsAvantFormation", blocageQuizService.getEchecsAvantFormation());
+        model.addAttribute("formationPrevue", bloque ? formationService.formationPrevue(moi, id) : null);
         return "procedure/procedure-fiche";
     }
 

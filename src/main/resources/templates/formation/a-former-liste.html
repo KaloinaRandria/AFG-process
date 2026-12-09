@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Collaborateurs à former</title>
+    <th:block th:insert="~{fragment/load_css :: load_css}"></th:block>
+    <th:block th:insert="~{fragment/font :: font}"></th:block>
+    <th:block th:insert="~{fragment/load_script :: load_script}"></th:block>
+</head>
+<body>
+<div th:replace="~{fragment/sidebar :: sidebar}"></div>
+<div class="main-content">
+    <section>
+        <div th:replace="~{fragment/load_pop_up :: pop_up}"></div>
+
+        <div class="d-flex justify-content-between align-items-center mb-4 page-actions gap-2">
+            <h1 class="fw-bold text-gradient-blue mb-0"><i class="fas fa-user-lock me-3 icon-gradient-blue"></i> Collaborateurs à former</h1>
+            <a th:href="@{/formation/list}" class="btn btn-outline-secondary">
+                <i class="fas fa-list me-1"></i> Formations
+            </a>
+        </div>
+
+        <p class="text-muted small">
+            Collaborateurs ayant échoué <b th:text="${echecsAvantFormation}"></b> fois de suite au quiz d'une procédure :
+            leur quiz est bloqué jusqu'à ce que leur présence à une formation sur cette procédure soit enregistrée.
+        </p>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-4">
+                <div class="kpi">
+                    <div class="kpi-label">Quiz bloqués</div>
+                    <div class="kpi-valeur text-danger" th:text="${#lists.size(lignes)}">0</div>
+                    <div class="small text-muted">collaborateur × procédure</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="kpi">
+                    <div class="kpi-label">Formation à planifier</div>
+                    <div class="kpi-valeur" th:text="${#lists.size(lignes.?[formationPrevue() == null])}">0</div>
+                    <div class="small text-muted">sans convocation</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="kpi">
+                    <div class="kpi-label">Déjà convoqués</div>
+                    <div class="kpi-valeur text-success" th:text="${#lists.size(lignes.?[formationPrevue() != null])}">0</div>
+                    <div class="small text-muted">formation planifiée</div>
+                </div>
+            </div>
+        </div>
+
+        <form method="get" class="card shadow-lg border-0 mb-3 filtres">
+            <div class="card-body">
+                <div class="row g-2 align-items-end">
+                    <div class="col-md-6 col-xl-4">
+                        <label class="form-label mb-1" for="procedure">Procédure</label>
+                        <select class="form-select" id="procedure" name="procedure">
+                            <option value="">Toutes</option>
+                            <option th:each="p : ${procedures}" th:value="${p.id}" th:text="|${p.reference} – ${p.titre}|"
+                                    th:selected="${procedureChoisie == p.id}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-3 col-xl-2">
+                        <label class="form-label mb-1" for="direction">Direction de la procédure</label>
+                        <select class="form-select" id="direction" name="direction">
+                            <option value="">Toutes</option>
+                            <option th:each="d : ${directions}" th:value="${d.id}" th:text="${d.code}"
+                                    th:selected="${directionChoisie == d.id}"></option>
+                        </select>
+                    </div>
+                    <div class="col-12 d-flex gap-2 mt-2">
+                        <button class="btn btn-gradient-blue" type="submit"><i class="fas fa-filter me-1"></i> Filtrer</button>
+                        <a class="btn btn-outline-secondary" th:href="@{/formation/a-former}">Réinitialiser</a>
+                    </div>
+                </div>
+            </div>
+        </form>
+
+        <div class="card shadow-lg border-0">
+            <div class="card-body">
+                <div th:if="${#lists.isEmpty(lignes)}" class="text-center text-muted py-5">
+                    <i class="fas fa-check-circle text-success me-1"></i> Aucun collaborateur bloqué.
+                </div>
+                <div class="table-responsive" th:unless="${#lists.isEmpty(lignes)}">
+                    <table class="table table-striped table-hover table-bordered align-middle dt-head-gradient mb-0">
+                        <thead>
+                        <tr>
+                            <th><i class="fas fa-book me-2 icon-gradient-light-blue"></i>Procédure</th>
+                            <th><i class="fas fa-user me-2 icon-gradient-light-blue"></i>Collaborateur</th>
+                            <th><i class="fas fa-times-circle me-2 icon-gradient-light-blue"></i>Échecs consécutifs</th>
+                            <th><i class="fas fa-calendar-alt me-2 icon-gradient-light-blue"></i>Dernier échec</th>
+                            <th><i class="fas fa-chalkboard-teacher me-2 icon-gradient-light-blue"></i>Formation</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="l : ${lignes}" th:with="u=${l.utilisateur()}, p=${l.procedure()}, f=${l.formationPrevue()}">
+                            <td>
+                                <div class="pr-ref" th:text="|${p.reference} · ${p.direction.code}|"></div>
+                                <span th:text="${p.titre}"></span>
+                            </td>
+                            <td>
+                                <div class="fw-bold" th:text="${u.nomComplet}"></div>
+                                <div class="small text-muted">
+                                    <span th:text="${u.mail}"></span>
+                                    <span th:if="${u.direction != null}" th:text="| · ${u.direction.code}|"></span>
+                                </div>
+                            </td>
+                            <td th:text="${l.echecs()}"></td>
+                            <td th:text="${#temporals.format(l.dernierEchec(), 'dd/MM/yyyy HH:mm')}"></td>
+                            <td class="text-nowrap">
+                                <a th:if="${f != null}" th:href="@{/formation/{id}(id=${f.id})}" class="st-badge st-encours text-decoration-none">
+                                    <i class="fas fa-calendar-check"></i>
+                                    <span th:text="|Convoqué le ${#temporals.format(f.dateDebut, 'dd/MM/yyyy')}|"></span>
+                                </a>
+                                <a th:if="${f == null}" th:href="@{/formation/add(procedure=${p.id})}" class="btn btn-sm btn-gradient-green">
+                                    <i class="fas fa-plus me-1"></i> Planifier
+                                </a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+</body>
+</html>

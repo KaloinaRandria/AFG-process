@@ -21,6 +21,9 @@ import java.util.Arrays;
  * Stockage sur le disque du serveur des PDF des procédures :
  * storage.location/procedures/{code de la direction}/{nom d'origine du fichier}.
  * La base ne garde que le chemin relatif (ex. « DSI/Ouverture de compte.pdf »).
+ *
+ * <p>Fiches de présence des formations (PDF ou photo du papier signé) :
+ * storage.location/formations/{id de la formation}/{nom d'origine du fichier}.
  */
 @Slf4j
 @Service
@@ -29,13 +32,74 @@ public class StockageService {
     private static final byte[] SIGNATURE_PDF = {'%', 'P', 'D', 'F', '-'};
     private static final int LONGUEUR_MAX_NOM = 150;
 
+    private static final byte[] SIGNATURE_PNG = {(byte) 0x89, 'P', 'N', 'G'};
+    private static final byte[] SIGNATURE_JPEG = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF};
+
     private final Path dossier;
+    private final Path dossierFormations;
 
     public StockageService(@Value("${storage.location}") String location) throws IOException {
-        this.dossier = Paths.get(location).toAbsolutePath().normalize().resolve("procedures");
+        Path racine = Paths.get(location).toAbsolutePath().normalize();
+        this.dossier = racine.resolve("procedures");
+        this.dossierFormations = racine.resolve("formations");
         Files.createDirectories(dossier);
-        log.info("Fichiers des procédures stockés dans {}", dossier);
+        Files.createDirectories(dossierFormations);
+        log.info("Fichiers des procédures stockés dans {}, fiches de présence dans {}", dossier, dossierFormations);
     }
+
+    // ── Fiches de présence des formations ───────────────────────────────────
+
+    /**
+     * Vérifie que la fiche de présence est un PDF ou une image (JPEG, PNG), puis l'enregistre
+     * dans le dossier de la formation.
+     * @return chemin relatif à garder en base
+     */
+    public String enregistrerFichePresence(MultipartFile fichier, Integer idFormation) {
+        if (fichier == null || fichier.isEmpty()) {
+            throw new MetierException("Joignez la fiche de présence signée.");
+        }
+        String nom = nettoyer(nomSansChemin(fichier.getOriginalFilename()));
+        String ext = nom.contains(".") ? nom.substring(nom.lastIndexOf('.') + 1).toLowerCase() : "";
+        byte[] signature = switch (ext) {
+            case "pdf" -> SIGNATURE_PDF;
+            case "png" -> SIGNATURE_PNG;
+            case "jpg", "jpeg" -> SIGNATURE_JPEG;
+            default -> throw new MetierException("La fiche de présence doit être un PDF ou une image (JPEG, PNG).");
+        };
+        String relatif = idFormation + "/" + nom;
+        try {
+            try (InputStream in = fichier.getInputStream()) {
+                if (!Arrays.equals(in.readNBytes(signature.length), signature)) {
+                    throw new MetierException("Le fichier « " + nom + " » n'est pas un " + ext.toUpperCase() + " valide.");
+                }
+            }
+            Path cible = resoudre(dossierFormations, relatif);
+            Files.createDirectories(cible.getParent());
+            try (InputStream in = fichier.getInputStream()) {
+                Files.copy(in, cible, StandardCopyOption.REPLACE_EXISTING);
+            }
+            log.info("Fiche de présence enregistrée : {}", cible);
+            return relatif;
+        } catch (IOException e) {
+            throw new MetierException("Impossible d'enregistrer la fiche de présence : " + e.getMessage());
+        }
+    }
+
+    public Resource chargerFichePresence(String cheminRelatif) {
+        Path chemin = resoudre(dossierFormations, cheminRelatif);
+        if (!Files.isReadable(chemin)) {
+            throw new MetierException("Fiche de présence introuvable sur le serveur.");
+        }
+        return new PathResource(chemin);
+    }
+
+    private static String nomSansChemin(String nomFichier) {
+        String base = nomFichier == null ? "" : nomFichier.replace('\\', '/');
+        String nom = base.substring(base.lastIndexOf('/') + 1);
+        return nom.isBlank() ? "fiche-presence" : nom;
+    }
+
+    // ── Procédures ───────────────────────────────────────────────────────────
 
     /** Chemin relatif « {dossier de la direction}/{nom du fichier} », noms nettoyés pour le système de fichiers. */
     public String cheminRelatif(String codeDirection, String nomFichier) {
@@ -147,8 +211,12 @@ public class StockageService {
 
     /** Résout un chemin relatif en refusant toute sortie du dossier de stockage. */
     private Path resoudre(String cheminRelatif) {
-        Path chemin = dossier.resolve(cheminRelatif).normalize();
-        if (!chemin.startsWith(dossier) || chemin.equals(dossier)) {
+        return resoudre(dossier, cheminRelatif);
+    }
+
+    private static Path resoudre(Path racine, String cheminRelatif) {
+        Path chemin = racine.resolve(cheminRelatif).normalize();
+        if (!chemin.startsWith(racine) || chemin.equals(racine)) {
             throw new MetierException("Chemin de fichier invalide.");
         }
         return chemin;
