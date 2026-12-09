@@ -921,6 +921,17 @@ table.dataTable tbody tr:hover { background-color: #f3f6fc; }
 .kpi-valeur.text-success { color: var(--pr-ok) !important; }
 .kpi-valeur.text-danger  { color: var(--pr-ko) !important; }
 
+/* Tableau de bord des administrateurs (accueil) */
+.kpi-detail { font-size: .75rem; color: var(--ui-muted); margin-top: 2px; }
+.kpi-lien { color: inherit; transition: border-color .15s ease, background-color .15s ease; }
+.kpi-lien:hover { border-color: #c9d0e0; background: #fbfcfe; }
+.db-tendance { font-size: .75rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; vertical-align: middle; margin-left: 6px; }
+.db-tendance.hausse { color: var(--pr-ok); background: var(--pr-ok-bg); }
+.db-tendance.baisse { color: var(--pr-ko); background: var(--pr-ko-bg); }
+.db-tendance.stable { color: var(--ui-ink-2); background: var(--ui-plane); }
+.db-graph      { width: 100%; height: 280px; }
+.db-graph-haut { height: 320px; }
+
 /* Quiz */
 .quiz-question .card-body { padding: 20px 24px; }
 .quiz-numero { font-size: .8125rem; font-weight: 500; color: var(--ui-muted); font-variant-numeric: tabular-nums; }

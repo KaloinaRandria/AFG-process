@@ -115,6 +115,12 @@
             <artifactId>jquery</artifactId>
             <version>3.6.0</version>
         </dependency>
+        <!-- Graphiques du tableau de bord (même librairie qu'AFG-approv-achat) -->
+        <dependency>
+            <groupId>org.webjars.npm</groupId>
+            <artifactId>echarts</artifactId>
+            <version>5.5.1</version>
+        </dependency>
 
         <!-- Tests -->
         <dependency>

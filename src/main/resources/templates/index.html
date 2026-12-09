@@ -21,6 +21,120 @@
             <div class="db-subtitle">Lisez les procédures de la banque, puis validez chacune par un quiz</div>
         </header>
 
+        <!-- ═══════════ Tableau de bord (administrateurs) : tous les collaborateurs ═══════════ -->
+        <th:block th:if="${tdb != null}" th:with="k=${tdb.kpi}">
+            <div class="ui-section-title"><span>Vue d'ensemble · tous les collaborateurs</span></div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-xl-3 col-md-6">
+                    <div class="kpi">
+                        <div class="kpi-label">Taux de réussite</div>
+                        <div class="kpi-valeur">
+                            <span th:text="${k.tauxReussite != null ? #numbers.formatDecimal(k.tauxReussite, 1, 1, 'COMMA') + ' %' : '–'}">–</span>
+                        </div>
+                        <div class="kpi-detail" th:text="|${k.acquis} acquis sur ${k.situations} couples collaborateur × procédure|"></div>
+                    </div>
+                </div>
+                <div class="col-xl-3 col-md-6">
+                    <div class="kpi">
+                        <div class="kpi-label">Collaborateurs évalués</div>
+                        <div class="kpi-valeur" th:text="${k.collaborateurs}">0</div>
+                        <div class="kpi-detail">
+                            Note moyenne <b th:text="${k.noteMoyenne != null ? #numbers.formatDecimal(k.noteMoyenne, 1, 1, 'COMMA') + ' / 10' : '–'}"></b>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-3 col-md-6">
+                    <div class="kpi">
+                        <div class="kpi-label">Quiz passés (30 derniers jours)</div>
+                        <div class="kpi-valeur">
+                            <span th:text="${k.quiz30j}">0</span>
+                            <span class="db-tendance" th:attr="data-actuel=${k.quiz30j},data-avant=${k.quiz30jAvant}"></span>
+                        </div>
+                        <div class="kpi-detail" th:text="|${k.quizTermines} au total · ${k.enCours} en cours|"></div>
+                    </div>
+                </div>
+                <div class="col-xl-3 col-md-6">
+                    <a th:href="@{/formation/a-former}" class="kpi kpi-lien d-block text-decoration-none">
+                        <div class="kpi-label">Quiz bloqués <i class="fas fa-arrow-right ms-1 small"></i></div>
+                        <div class="kpi-valeur text-danger" th:text="${k.bloques}">0</div>
+                        <div class="kpi-detail">Collaborateurs à former avant de repasser le quiz</div>
+                    </a>
+                </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-xl-8">
+                    <div class="card h-100">
+                        <div class="card-header"><h6 class="mb-0">Quiz passés par semaine</h6></div>
+                        <div class="card-body"><div id="graphSemaines" class="db-graph"></div></div>
+                    </div>
+                </div>
+                <div class="col-xl-4">
+                    <div class="card h-100">
+                        <div class="card-header"><h6 class="mb-0">Situation actuelle</h6></div>
+                        <div class="card-body"><div id="graphSituation" class="db-graph"></div></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-xl-7">
+                    <div class="card h-100">
+                        <div class="card-header"><h6 class="mb-0">Réussite par procédure</h6></div>
+                        <div class="card-body"><div id="graphProcedures" class="db-graph db-graph-haut"></div></div>
+                    </div>
+                </div>
+                <div class="col-xl-5">
+                    <div class="card h-100">
+                        <div class="card-header"><h6 class="mb-0">Répartition des notes</h6></div>
+                        <div class="card-body"><div id="graphNotes" class="db-graph db-graph-haut"></div></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-xl-5">
+                    <div class="card h-100">
+                        <div class="card-header"><h6 class="mb-0">Réussite par direction du collaborateur</h6></div>
+                        <div class="card-body"><div id="graphDirections" class="db-graph db-graph-haut"></div></div>
+                    </div>
+                </div>
+                <div class="col-xl-7">
+                    <div class="card h-100">
+                        <div class="card-header"><h6 class="mb-0">Questions les plus manquées</h6></div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-sm align-middle mb-0">
+                                    <thead><tr><th>Procédure</th><th>Question</th><th class="text-end">Réponses</th><th style="width:140px">Erreurs</th></tr></thead>
+                                    <tbody>
+                                    <tr th:each="q : ${tdb.questions}">
+                                        <td class="text-nowrap small" th:text="${q.reference}"></td>
+                                        <td class="small" th:text="${q.enonce}"></td>
+                                        <td class="text-end small" th:text="${q.reponses}"></td>
+                                        <td>
+                                            <div class="d-flex align-items-center gap-2">
+                                                <div class="progress flex-grow-1" style="height:6px">
+                                                    <div class="progress-bar bg-danger" th:style="|width:${q.tauxErreur}%|"></div>
+                                                </div>
+                                                <span class="small fw-semibold" th:text="|${q.tauxErreur} %|"></span>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr th:if="${#lists.isEmpty(tdb.questions)}">
+                                        <td colspan="4" class="text-center text-muted small py-3">Pas encore assez de réponses</td>
+                                    </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ui-section-title"><span>Ma situation</span></div>
+        </th:block>
+
         <div class="row g-3 mb-4">
             <div class="col-md-4">
                 <div class="kpi">
@@ -118,5 +232,16 @@
         </div>
     </section>
 </div>
+
+<th:block th:if="${tdb != null}">
+    <script th:src="@{/webjars/echarts/dist/echarts.min.js}"></script>
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        const TDB = /*[[${tdb}]]*/ {};
+        const SUIVI = /*[[@{/evaluation/suivi}]]*/ '/evaluation/suivi';
+        /*]]>*/
+    </script>
+    <script th:src="@{/js/tableau-de-bord.js}"></script>
+</th:block>
 </body>
 </html>

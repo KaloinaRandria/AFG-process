@@ -4,6 +4,7 @@ import afg.process.afgprocess.model.evaluation.Evaluation;
 import afg.process.afgprocess.model.procedure.Procedure;
 import afg.process.afgprocess.model.utilisateur.Utilisateur;
 import afg.process.afgprocess.service.evaluation.EvaluationService;
+import afg.process.afgprocess.service.evaluation.TableauDeBordService;
 import afg.process.afgprocess.service.formation.BlocageQuizService;
 import afg.process.afgprocess.service.procedure.ProcedureService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -24,12 +25,14 @@ public class LoginController {
     private final ProcedureService procedureService;
     private final EvaluationService evaluationService;
     private final BlocageQuizService blocageQuizService;
+    private final TableauDeBordService tableauDeBordService;
 
     public LoginController(ProcedureService procedureService, EvaluationService evaluationService,
-                           BlocageQuizService blocageQuizService) {
+                           BlocageQuizService blocageQuizService, TableauDeBordService tableauDeBordService) {
         this.procedureService = procedureService;
         this.evaluationService = evaluationService;
         this.blocageQuizService = blocageQuizService;
+        this.tableauDeBordService = tableauDeBordService;
     }
 
     @GetMapping("/login")
@@ -55,7 +58,7 @@ public class LoginController {
         return "login";
     }
 
-    /** Accueil : situation du collaborateur sur les procédures actives. */
+    /** Accueil : situation du collaborateur sur les procédures actives (et tableau de bord pour les administrateurs). */
     @GetMapping("/")
     public String index(@AuthenticationPrincipal Utilisateur moi, Model model) {
         List<Procedure> actives = procedureService.actives();
@@ -73,6 +76,10 @@ public class LoginController {
         model.addAttribute("aRevoir", aRevoir);
         model.addAttribute("bloquees", blocageQuizService.proceduresBloquees(moi.getId()));
         model.addAttribute("nbNonEvaluees", actives.size() - acquises - aRevoir.size());
+        // Administrateurs : tableau de bord de tous les collaborateurs
+        if (moi.isAdmin()) {
+            model.addAttribute("tdb", tableauDeBordService.calculer());
+        }
         return "index";
     }
 
