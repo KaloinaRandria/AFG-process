@@ -21,7 +21,7 @@ import java.util.List;
 
 /**
  * Authentification : mot de passe vérifié par l'Active Directory,
- * puis l'utilisateur doit exister (et être actif) dans la table utilisateur.
+ * puis l'utilisateur doit exister, être actif et avoir au moins un rôle dans l'application.
  */
 @Slf4j
 @Component
@@ -91,6 +91,11 @@ public class MyAuthenticationProvider implements AuthenticationProvider {
     private Authentication authentifier(Utilisateur user) {
         if (!user.isActif()) {
             throw new DisabledException("Compte désactivé : contactez l'administrateur.");
+        }
+        // Accès sur habilitation : USER au minimum, ou tout autre rôle (écran Utilisateurs)
+        if (user.getRoles().isEmpty()) {
+            throw new DisabledException(
+                    "Compte non habilité dans l'application : demandez l'attribution du rôle USER.");
         }
         Collection<GrantedAuthority> authorities = user.getRoles().stream()
                 .map(role -> (GrantedAuthority) new SimpleGrantedAuthority("ROLE_" + role.getRole()))

@@ -42,7 +42,7 @@
                             </td>
                             <td>
                                 <span th:each="r : ${d.roles}" class="badge bg-gradient-blue me-1" th:text="${r}"></span>
-                                <span th:if="${d.roles.isEmpty()}" class="text-muted small">Collaborateur</span>
+                                <span th:if="${d.roles.isEmpty()}" class="text-muted small">Sans accès</span>
                             </td>
                             <td th:text="${d.maker.nomComplet}"></td>
                             <td th:text="${#temporals.format(d.dateDemande, 'dd/MM/yyyy HH:mm')}"></td>

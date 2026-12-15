@@ -67,11 +67,11 @@
                                 <th>Rôles</th>
                                 <td th:if="${a != null}">
                                     <span th:each="r : ${a.codesRoles}" class="badge bg-gradient-blue me-1" th:text="${r}"></span>
-                                    <span th:if="${a.codesRoles.isEmpty()}">Collaborateur</span>
+                                    <span th:if="${a.codesRoles.isEmpty()}">Sans accès</span>
                                 </td>
                                 <td>
                                     <span th:each="r : ${d.roles}" class="badge bg-gradient-blue me-1" th:text="${r}"></span>
-                                    <span th:if="${d.roles.isEmpty()}">Collaborateur</span>
+                                    <span th:if="${d.roles.isEmpty()}">Sans accès</span>
                                 </td>
                             </tr>
                             </tbody>

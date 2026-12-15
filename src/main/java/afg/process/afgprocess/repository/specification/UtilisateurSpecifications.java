@@ -11,7 +11,7 @@ import org.springframework.data.jpa.domain.Specification;
 /** Recherche multicritère des utilisateurs. */
 public final class UtilisateurSpecifications {
 
-    public static final String SANS_ROLE = "COLLABORATEUR";
+    public static final String SANS_ROLE = "SANS_ROLE";
 
     private UtilisateurSpecifications() {
     }
@@ -26,7 +26,7 @@ public final class UtilisateurSpecifications {
                 .construire();
     }
 
-    /** A le rôle donné (sous-requête : pas de doublon de lignes) ; COLLABORATEUR = aucun rôle. */
+    /** A le rôle donné (sous-requête : pas de doublon de lignes) ; SANS_ROLE = aucun rôle. */
     private static Specification<Utilisateur> role(String code) {
         return (root, query, cb) -> {
             Subquery<Integer> sq = query.subquery(Integer.class);

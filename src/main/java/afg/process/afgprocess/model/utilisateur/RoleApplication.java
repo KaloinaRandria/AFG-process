@@ -4,11 +4,13 @@ import lombok.Getter;
 
 /**
  * Rôles de l'application (colonne role de la table role, sans le préfixe ROLE_).
+ * Un compte sans aucun rôle ne peut pas se connecter : USER est l'accès minimal.
  * La gestion des utilisateurs suit le principe des quatre yeux :
  * un MAKER saisit la demande, un CHECKER (autre personne) la valide.
  */
 @Getter
 public enum RoleApplication {
+    USER("Collaborateur", "Se connecte, consulte les procédures et passe les quiz"),
     ADMIN("Administrateur fonctionnel", "Procédures, questions, directions, suivi des évaluations"),
     IT("IT – consultation", "Consulte les utilisateurs et les demandes"),
     MAKER("Saisie (maker)", "Saisit les demandes de création et de modification d'utilisateurs"),

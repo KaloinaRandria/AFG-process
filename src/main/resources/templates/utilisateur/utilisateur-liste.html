@@ -71,7 +71,7 @@
                     <label class="form-label mb-1" for="role">Rôle</label>
                     <select class="form-select" id="role" name="role">
                         <option value="">Tous les rôles</option>
-                        <option value="COLLABORATEUR" th:selected="${filtre.role == 'COLLABORATEUR'}">Collaborateur (sans rôle)</option>
+                        <option value="SANS_ROLE" th:selected="${filtre.role == 'SANS_ROLE'}">Sans rôle (pas d'accès)</option>
                         <option th:each="r : ${roles}" th:value="${r.name()}" th:text="${r.libelle}"
                                 th:selected="${filtre.role == r.name()}"></option>
                     </select>
@@ -124,7 +124,7 @@
                             <td>
                                 <span th:each="r : ${u.codesRoles}" class="badge bg-gradient-blue badge-role me-1 mb-1"
                                       th:text="${r}"></span>
-                                <span th:if="${u.codesRoles.isEmpty()}" class="text-muted small">Collaborateur</span>
+                                <span th:if="${u.codesRoles.isEmpty()}" class="text-muted small">Sans accès</span>
                             </td>
                             <td class="text-center">
                                 <span th:if="${u.actif}" class="badge bg-success">Actif</span>

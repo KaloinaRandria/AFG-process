@@ -11,7 +11,7 @@ public class UtilisateurFiltre {
     /** Texte cherché dans le nom, le prénom ou le mail. */
     private String q;
     private Integer direction;
-    /** Code de rôle, ou COLLABORATEUR pour les comptes sans rôle. */
+    /** Code de rôle, ou SANS_ROLE pour les comptes sans rôle. */
     private String role;
     /** ACTIFS ou INACTIFS (vide = tous). */
     private String statut;
