@@ -6,17 +6,26 @@
 (function () {
     if (typeof echarts === 'undefined' || typeof TDB === 'undefined') return;
 
-    const C = {
+    // En mode sombre (css/theme-sombre.css) : encres et filets éclaircis, bleu nuit remplacé
+    // par un bleu lisible sur fond sombre
+    const SOMBRE = document.documentElement.getAttribute('data-theme') === 'sombre';
+    const C = SOMBRE ? {
+        ink: '#e4e7ee', ink2: '#a9b0bf', muted: '#7f8799', grid: '#222732', axis: '#343b49', surface: '#161a23',
+        brand: '#8394ff', blue: '#4a8fe6',
+        ok: '#3fbf5f', ko: '#e5484d', warn: '#e0a100', tooltip: '#1c212b', tooltipLine: '#2a303c'
+    } : {
         ink: '#0f1b3d', ink2: '#535d75', muted: '#8a92a6', grid: '#eef0f5', axis: '#d5d9e3', surface: '#ffffff',
         brand: '#001051', blue: '#2a78d6',
-        ok: '#198754', ko: '#c8323f', warn: '#e0a100'
+        ok: '#198754', ko: '#c8323f', warn: '#e0a100', tooltip: '#fff', tooltipLine: '#e6e9f0'
     };
+    // Les graphiques sont dessinés une fois : on recharge la page au changement de thème
+    document.addEventListener('afg:theme', () => window.location.reload());
     const FONT = "Figtree, 'Segoe UI', sans-serif";
     const fmt = n => new Intl.NumberFormat('fr-FR').format(n || 0);
     const pct = (a, t) => t ? Math.round(a * 100 / t) : 0;
 
     const TOOLTIP = {
-        backgroundColor: '#fff', borderColor: '#e6e9f0', borderWidth: 1, padding: [8, 12],
+        backgroundColor: C.tooltip, borderColor: C.tooltipLine, borderWidth: 1, padding: [8, 12],
         textStyle: { color: C.ink, fontFamily: FONT, fontSize: 12 },
         extraCssText: 'border-radius:10px; box-shadow:0 8px 24px rgba(16,24,40,.12);'
     };
